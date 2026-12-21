@@ -190,6 +190,25 @@ nav.tabs[hidden]{display:none}.chip:empty{display:none}
 .spin.big{width:40px;height:40px;border-width:4px}
 .mpfbox input{background:#fff!important;color:#111!important;-webkit-text-fill-color:#111}
 .mpfbox input::placeholder{color:#9ca3af!important;-webkit-text-fill-color:#9ca3af}
+
+.bank{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.bank div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.bank span{color:var(--mute);font-size:13px;flex-basis:100%}
+.bank b{font-size:16px;flex:1}
+.bank .iban{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;letter-spacing:.3px}
+.copy{background:var(--bsoft);color:var(--blue);border-radius:10px;min-height:36px;padding:0 12px;font-weight:700;font-size:13px}
+.tsteps{margin:0 0 12px;padding-inline-start:20px;display:grid;gap:4px;font-size:14.5px}
+.tban{display:grid;gap:2px;border-radius:16px;padding:12px 14px;margin:0 0 16px}
+.tban span{font-size:14px;color:var(--ink)}
+.tban.wait{background:#fff6d6;color:#5a4500}.tban.wait span{color:#5a4500}
+.tban.bad{background:var(--hsoft);color:var(--htext)}
+.adminbtn{display:grid;gap:2px;text-align:start;width:100%;background:#111;color:#fff;border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.adminbtn span{font-size:13px;opacity:.75}
+.treq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;display:grid;gap:10px}
+.treq img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:var(--soft)}
+.ti{display:grid;gap:2px}.ti span{color:var(--mute);font-size:14px;text-align:end}.ti small{color:var(--mute)}
+.ta{display:grid;gap:8px}.ta .btn{margin:0}
+.btn.danger{color:var(--htext)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 </head>
@@ -288,6 +307,16 @@ async function loadSub(){
 function applySub(row){
   const ok = row && new Date(row.expires_at) > new Date();
   S.plan = ok ? row.plan : 'free'; S.subEnd = ok ? new Date(row.expires_at) : null; S.subPeriod = ok ? row.period : null;
+}
+async function loadTransfer(){
+  const {data, error} = await sb.from('transfers').select('id,plan,period,amount,status,note,created_at,reviewed_at').eq('user_id', S.user.id).order('created_at',{ascending:false}).limit(1);
+  if (error){ console.error(error); return; }
+  S.transfer = (data && data[0]) || null;
+}
+async function t_openAdmin(){ S.adminList=null; go('admin'); try{ await loadAdminList(); }catch(err){ S.adminList=[]; } render(); }
+async function loadAdmin(){
+  const {data, error} = await sb.rpc('is_admin');
+  S.isAdmin = !error && data === true;
 }
 async function loadDevices(){
   const {data, error} = await sb.from('devices').select('*').order('created_at');
@@ -470,6 +499,7 @@ function render(){
   else if (S.view==='detail') v.innerHTML = detail();
   else if (S.view==='add' || S.view==='edit') v.innerHTML = form();
   else if (S.view==='plans') v.innerHTML = plans();
+  else if (S.view==='admin') v.innerHTML = adminView();
 }
 function authView(){
   const a = S.auth, up = a.mode==='up', reset = a.mode==='reset';
@@ -558,6 +588,8 @@ function plans(){
   const y = S.bill==='y', e = S.user?.email || '';
   return `<div class="acct"><span class="av">${esc((e[0]||'?').toUpperCase())}</span><div><b>${esc(e)}</b><small>${ar(S.devices.length)} أجهزة محفوظة في حسابك</small></div><button data-act="logout">خروج</button></div>
   ${pushCard()}
+  ${S.isAdmin?`<button class="adminbtn" data-act="openAdmin"><b>طلبات التحويل</b><span>راجع التحويلات وفعّل الباقات</span></button>`:''}
+  ${transferBanner()}
   ${S.subEnd?`<div class="subinfo"><b>أنت على باقة ${PLANS[S.plan].n} ✅</b><span>شغّالة لين ${fmt(S.subEnd)}. تقدر تجدّد قبلها، والمدة الجديدة تنضاف على الباقية.</span></div>`:''}
   <h2 style="font-size:26px;margin-bottom:4px">اختر باقتك</h2><p class="mute" style="margin-bottom:14px">ألغِ في أي وقت. وأجهزتك تبقى محفوظة.</p>
   <div class="bill" role="group" aria-label="مدة الفوترة"><button data-bill="m" class="${y?'':'on'}">شهري</button><button data-bill="y" class="${y?'on':''}">سنوي<em>وفّر ١٨٪</em></button></div>
@@ -566,7 +598,7 @@ function plans(){
     const badge = S.plan===k ? '<span class="cur">باقتك الحالية</span>' : k==='plus' ? '<span class="tag">الأكثر اختياراً</span>' : '';
     return `<button class="plan ${S.plan===k?'on':''}" data-plan="${k}"><span class="h"><h3>${p.n}</h3>${badge}</span>${price}<ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul></button>`;
   }).join('')}</div>
-  <p class="fine">الأسعار شاملة ضريبة القيمة المضافة. الدفع آمن عن طريق ميسّر، وما فيه سحب تلقائي: تجدّد بنفسك لما تبي.${TEST_MODE?'<br><b>وضع الاختبار:</b> ما ينخصم أي مبلغ.':''}</p>`;
+  <p class="fine">الأسعار شاملة ضريبة القيمة المضافة. الدفع بتحويل بنكي، وما فيه سحب تلقائي: تجدّد بنفسك لما تبي.</p>`;
 }
 
 // ===== الدفع عن طريق ميسّر =====
@@ -586,12 +618,19 @@ function loadMoyasar(){
 function openCheckout(k){
   if (k==='free'){ return toast(S.plan==='free' ? 'هذي باقتك الحالية' : `باقتك المدفوعة شغّالة لين ${fmt(S.subEnd)}، وبعدها ترجع مجانية تلقائياً`); }
   if (S.plan!=='free' && S.plan!==k) return toast(`أنت على ${PLANS[S.plan].n} لين ${fmt(S.subEnd)}. تقدر تغيّر الباقة بعد ما تنتهي`);
-  if (!MOYASAR_PK.startsWith('pk_')) return toast('الدفع ما انربط للحين');
-  checkout = {plan:k, step:'form'}; drawSheet(); $('sheetBg').classList.add('open');
+  if (S.transfer && S.transfer.status==='pending') return toast('عندك طلب تحويل قيد المراجعة. بنفعّل باقتك أول ما نتأكد منه');
+  const card = MOYASAR_PK.startsWith('pk_') && (!TEST_MODE || S.isAdmin);
+  checkout = {plan:k, step: card ? 'method' : 'transfer'}; drawSheet(); $('sheetBg').classList.add('open');
 }
 function closeSheet(){ $('sheetBg').classList.remove('open'); checkout=null; }
 function drawSheet(){
   const c=checkout, p=PLANS[c.plan], y=S.bill==='y', amt=y?p.y:p.m, sh=$('sheet');
+  if (c.step==='method'){ sh.innerHTML=`<div class="grab"></div><h2 style="font-size:24px">طريقة الدفع</h2>
+    <div class="sum"><span>باقة ${p.n} · ${y?'سنة كاملة':'شهر'}</span><b>${money(amt)} ر.س</b></div>
+    <button class="btn" data-act="payTransfer">تحويل بنكي</button>
+    <button class="btn ghost" data-act="payCard">بطاقة (ميسّر)${TEST_MODE?' · اختبار للمدير':''}</button><button class="btn ghost" data-act="closeSheet">إلغاء</button>`; return; }
+  if (c.step==='transfer'){ drawTransfer(); return; }
+  if (c.step==='sent'){ sh.innerHTML=`<div class="grab"></div><div class="done"><div class="ck"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 style="font-size:24px">وصلنا طلبك 👍</h2><p class="mute" style="margin-top:6px">بنراجع التحويل ونفعّل باقتك خلال ٢٤ ساعة إن شاء الله. ويوصلك تنبيه أول ما تتفعّل.</p></div><button class="btn" data-act="closeSheet">تمام</button>`; return; }
   if (c.step==='verifying'){ sh.innerHTML=`<div class="grab"></div><div class="done"><span class="spin big"></span><h2 style="font-size:22px;margin-top:14px">نتأكد من الدفع…</h2><p class="mute">لحظة، لا تسكّر التطبيق.</p></div>`; return; }
   if (c.step==='done'){ sh.innerHTML=`<div class="grab"></div><div class="done"><div class="ck"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 style="font-size:26px">مبروك! صرت على ${PLANS[S.plan].n}</h2><p class="mute" style="margin-top:6px">كل مزايا الباقة مفعّلة لين ${fmt(S.subEnd)}.</p></div><button class="btn" data-act="closeSheet">تمام</button>${TEST_MODE?'<p class="fine">وضع الاختبار: ما انخصم أي مبلغ.</p>':''}`; return; }
   if (c.step==='failed'){ sh.innerHTML=`<div class="grab"></div><div class="done"><h2 style="font-size:24px">ما تمّ الدفع</h2><p class="mute" style="margin-top:6px">${esc(c.msg||'ما انخصم منك شي. جرّب مرة ثانية أو استخدم بطاقة ثانية.')}</p></div><button class="btn" data-act="retryPay">جرّب مرة ثانية</button><button class="btn ghost" data-act="closeSheet">إغلاق</button>`; return; }
@@ -618,6 +657,77 @@ function drawSheet(){
       on_completed: async function(payment){ try{ localStorage.setItem(PENDING_KEY, payment.id); }catch(e){} },
     });
   }).catch(err=>{ if ($('mpf')) $('mpf').innerHTML=`<p class="err">${esc(err.message)}</p>`; });
+}
+let bankInfo = null;
+function copyBtn(txt, label){ return `<button class="copy" data-act="copyText" data-text="${esc(txt)}">${label||'نسخ'}</button>`; }
+function drawTransfer(){
+  const c=checkout, p=PLANS[c.plan], y=S.bill==='y', amt=y?p.y:p.m, sh=$('sheet');
+  if (!bankInfo){
+    sh.innerHTML=`<div class="grab"></div><div class="loading"><span class="spin"></span>لحظة…</div>`;
+    sb.from('bank_info').select('bank,holder,iban').maybeSingle().then(({data})=>{ bankInfo = data || {}; if (checkout && checkout.step==='transfer') drawTransfer(); });
+    return;
+  }
+  if (!bankInfo.iban){ sh.innerHTML=`<div class="grab"></div><h2 style="font-size:22px">التحويل البنكي ما تجهّز للحين</h2><p class="mute">جرّب بعدين.</p><button class="btn ghost" data-act="closeSheet">إغلاق</button>`; return; }
+  const iban = bankInfo.iban.replace(/\s+/g,'');
+  sh.innerHTML=`<div class="grab"></div><h2 style="font-size:24px">تحويل بنكي</h2>
+  <div class="sum"><span>باقة ${p.n} · ${y?'سنة كاملة':'شهر'}</span><b>${money(amt)} ر.س</b></div>
+  <div class="bank">
+    <div><span>البنك</span><b>${esc(bankInfo.bank)}</b></div>
+    <div><span>اسم صاحب الحساب</span><b>${esc(bankInfo.holder)}</b></div>
+    <div><span>الآيبان</span><b dir="ltr" class="iban">${esc(iban.replace(/(.{4})/g,'$1 ').trim())}</b>${copyBtn(iban,'نسخ الآيبان')}</div>
+    <div><span>المبلغ</span><b>${money(amt)} ر.س</b>${copyBtn(String(amt),'نسخ المبلغ')}</div>
+  </div>
+  <ol class="tsteps"><li>حوّل <b>${money(amt)} ر.س</b> بالضبط من تطبيق بنكك (تحويل فوري).</li><li>صوّر إيصال التحويل (سكرين شوت).</li><li>ارفع الصورة هنا واضغط «أرسل».</li></ol>
+  <label class="photo" for="tPhoto" style="margin:0 0 12px">${c.receipt?`<img src="${esc(c.receipt)}" alt="">`:ico('other',40)}<span><b>${c.receipt?'غيّر الصورة':'ارفع صورة الإيصال'}</b><br><small class="mute">من الصور أو الكاميرا</small></span><input id="tPhoto" type="file" accept="image/*"></label>
+  <button class="btn hot" data-act="sendTransfer" ${busy||!c.receipt?'disabled':''}>${busy?'<span class="spin"></span>':'أرسل الطلب'}</button>
+  <button class="btn ghost" data-act="closeSheet">إلغاء</button>
+  <p class="fine">نراجع التحويل يدوياً ونفعّل باقتك خلال ٢٤ ساعة إن شاء الله.</p>`;
+}
+async function sendTransfer(){
+  const c=checkout, p=PLANS[c.plan], y=S.bill==='y', amt=y?p.y:p.m;
+  busy=true; drawTransfer();
+  try{
+    const path = await uploadPhoto(c.receipt);
+    const {data, error} = await sb.from('transfers').insert({plan:c.plan, period:y?'y':'m', amount:amt, receipt_path:path}).select('id,plan,period,amount,status,note,created_at,reviewed_at').single();
+    if (error){ if (error.code==='23505') throw new Error('عندك طلب تحويل قيد المراجعة'); throw error; }
+    S.transfer = data;
+    callFn({action:'transfer_new', id:data.id}).catch(()=>{});
+    c.step='sent';
+  }catch(err){ console.error(err); toast(err.message && /[\u0600-\u06FF]/.test(err.message) ? err.message : arErr(err)); }
+  busy=false; if (checkout) drawSheet(); render();
+}
+async function callFn(body){
+  const {data} = await sb.auth.getSession();
+  const r = await fetch(FN_URL, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+data.session.access_token}, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP '+r.status));
+  return j;
+}
+function transferBanner(){
+  const t = S.transfer; if (!t) return '';
+  if (t.status==='pending') return `<div class="tban wait"><b>⏳ طلب تحويلك قيد المراجعة</b><span>${money(+t.amount)} ر.س لباقة ${PLANS[t.plan]?.n||''}. بنفعّلها خلال ٢٤ ساعة إن شاء الله، ويوصلك تنبيه.</span></div>`;
+  if (t.status==='rejected' && Date.now()-new Date(t.reviewed_at) < 7*864e5) return `<div class="tban bad"><b>ما قدرنا نتأكد من تحويلك</b><span>${esc(t.note||'تأكد من المبلغ والإيصال، وأرسل طلب جديد.')}</span></div>`;
+  return '';
+}
+// ===== لوحة المدير =====
+async function loadAdminList(){
+  const {data, error} = await sb.from('transfers').select('*').eq('status','pending').order('created_at',{ascending:true});
+  if (error) throw error;
+  S.adminList = data || [];
+  const paths = S.adminList.map(t=>t.receipt_path).filter(p=>!photos[p]);
+  if (paths.length){ const r = await sb.storage.from('receipts').createSignedUrls(paths, 3600); (r.data||[]).forEach(x=>{ if (x.signedUrl) photos[x.path]=x.signedUrl; }); }
+}
+function adminView(){
+  if (!S.isAdmin) return '<div class="empty"><h3>هذي الصفحة للمدير بس</h3></div>';
+  const L = S.adminList;
+  let h = `<div class="hello"><h2>طلبات التحويل</h2><button class="link" data-act="adminRefresh" style="width:auto;margin:0">تحديث</button></div>`;
+  if (!L) return h + '<div class="loading"><span class="spin"></span>لحظة…</div>';
+  if (!L.length) return h + '<div class="empty"><h3>ما فيه طلبات جديدة 👌</h3><p>أول ما يحوّل أحد، يوصلك تنبيه.</p></div>';
+  return h + L.map(t=>`<div class="treq">
+    ${photos[t.receipt_path]?`<a href="${esc(photos[t.receipt_path])}" target="_blank" rel="noopener"><img src="${esc(photos[t.receipt_path])}" alt="إيصال التحويل"></a>`:''}
+    <div class="ti"><b>${money(+t.amount)} ر.س · ${PLANS[t.plan]?.n||t.plan} ${t.period==='y'?'سنوي':'شهري'}</b><span dir="ltr">${esc(t.email||'')}</span><small>${fmt(new Date(t.created_at))}</small></div>
+    <div class="ta"><button class="btn" data-act="approveT" data-id="${esc(t.id)}">تأكدت، فعّل الباقة</button><button class="btn ghost danger" data-act="rejectT" data-id="${esc(t.id)}">ارفض</button></div>
+  </div>`).join('');
 }
 async function verifyPayment(id){
   const {data} = await sb.auth.getSession();
@@ -695,6 +805,18 @@ document.addEventListener('click', async e => {
   }
   else if (a==='copy'){ try{ await navigator.clipboard.writeText($('claimTxt').value); toast('تم النسخ'); }catch(err){ $('claimTxt').select(); toast('حدّد النص وانسخه يدوياً'); } }
   else if (a==='closeSheet') closeSheet();
+  else if (a==='payTransfer'){ checkout.step='transfer'; drawSheet(); }
+  else if (a==='payCard'){ checkout.step='form'; drawSheet(); }
+  else if (a==='sendTransfer'){ if (!busy) await sendTransfer(); }
+  else if (a==='copyText'){ try{ await navigator.clipboard.writeText(t.dataset.text); toast('تم النسخ'); }catch(err){ toast(t.dataset.text); } }
+  else if (a==='openAdmin'){ S.adminList=null; go('admin'); try{ await loadAdminList(); }catch(err){ toast(arErr(err)); S.adminList=[]; } render(); }
+  else if (a==='adminRefresh'){ S.adminList=null; render(); try{ await loadAdminList(); }catch(err){ toast(arErr(err)); S.adminList=[]; } render(); }
+  else if (a==='approveT' || a==='rejectT'){
+    const ok = a==='approveT'; let note = null;
+    if (!ok){ note = prompt('سبب الرفض (يوصل للمستخدم):', 'ما لقينا التحويل. تأكد من المبلغ والآيبان وأرسل الإيصال مرة ثانية.'); if (note===null) return; }
+    else if (!confirm('متأكد إن التحويل وصل حسابك؟')) return;
+    await withBusy(async()=>{ await callFn({action:'transfer_review', id:t.dataset.id, approve:ok, note}); toast(ok?'تفعّلت الباقة ✅':'انرفض الطلب'); await loadAdminList(); });
+  }
   else if (a==='retryPay'){ const k=checkout?.plan||'plus'; closeSheet(); openCheckout(k); }
 });
 $('sheetBg').addEventListener('click', e => { if (e.target.id==='sheetBg') closeSheet(); });
@@ -707,6 +829,7 @@ document.addEventListener('input', e => {
   if (map[e.target.id]) S.draft[map[e.target.id]]=e.target.value;
 });
 document.addEventListener('change', async e => {
+  if (e.target.id==='tPhoto' && e.target.files[0] && checkout){ try{ checkout.receipt = await readImage(e.target.files[0]); drawTransfer(); }catch(err){ toast('ما قدرنا نقرأ الصورة'); } return; }
   if (e.target.id!=='fPhoto' || !e.target.files[0]) return;
   try{ S.draft.newPhoto = await readImage(e.target.files[0]); render(); }catch(err){ toast('ما قدرنا نقرأ الصورة'); }
 });
@@ -758,10 +881,10 @@ if (sb){
     const was = S.user?.id, now = session?.user || null;
     S.user = now;
     if (event==='PASSWORD_RECOVERY') setTimeout(askNewPassword, 0);
-    if (!now){ S.plan='free'; S.subEnd=null; S.devices=[]; S.loaded=false; photos={}; S.view='home'; render(); return; }
+    if (!now){ S.plan='free'; S.subEnd=null; S.transfer=null; S.isAdmin=false; S.adminList=null; S.devices=[]; S.loaded=false; photos={}; S.view='home'; render(); return; }
     if (was !== now.id){
       S.loaded=false; S.localCount=localDevices().length; render();
-      setTimeout(async()=>{ try{ await Promise.all([loadDevices(), loadSub()]); }catch(err){ toast(arErr(err)); S.loaded=true; } render(); checkPush(); resumePayment(); }, 0);
+      setTimeout(async()=>{ try{ await Promise.all([loadDevices(), loadSub(), loadTransfer(), loadAdmin()]); }catch(err){ toast(arErr(err)); S.loaded=true; } render(); checkPush(); resumePayment(); if (S.isAdmin && new URLSearchParams(location.search).get('admin')){ history.replaceState(null,'',location.pathname); t_openAdmin(); } }, 0);
     }
   });
   sb.auth.getSession().then(({data})=>{ if (!data.session){ S.user=null; render(); } });
