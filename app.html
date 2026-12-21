@@ -209,6 +209,40 @@ nav.tabs[hidden]{display:none}.chip:empty{display:none}
 .ti{display:grid;gap:2px}.ti span{color:var(--mute);font-size:14px;text-align:end}.ti small{color:var(--mute)}
 .ta{display:grid;gap:8px}.ta .btn{margin:0}
 .btn.danger{color:var(--htext)}
+/* المدة */
+.durx{display:flex;gap:8px;align-items:center;margin-top:8px}
+.durx .in{width:96px;flex:none;margin:0}
+/* تبويب المساعد */
+nav.tabs{grid-template-columns:repeat(4,1fr)!important;z-index:5}
+/* المساعد */
+.askhead{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.askhead h2{font-size:26px}
+.askhead button{font-size:14px;color:var(--blue);padding:8px 10px;border-radius:10px}
+.askdev{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px;font-size:14px}
+.askdev span{flex:1}
+.askdev button{width:32px;height:32px;border-radius:10px;color:var(--mute)}
+.askintro{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.askintro b{font-size:18px}
+.askintro p{color:var(--mute);margin:6px 0 12px;line-height:1.7}
+.tips{display:flex;flex-direction:column;gap:8px}
+.tips button{text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:15px;line-height:1.5}
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;line-height:1.75;font-size:15.5px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-start;background:var(--blue);color:#fff;border-end-start-radius:6px}
+.msg.ai{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-end-end-radius:6px}
+.mcopy{display:block;margin-top:8px;font-size:13px;color:var(--blue);padding:4px 0}
+.typing{display:flex;gap:5px;padding:16px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.aifoot{font-size:12px;color:var(--mute);text-align:center;margin:6px 0}
+.askbar{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;align-items:flex-end;background:var(--bg);padding:8px 0 4px}
+.askbar textarea{flex:1;resize:none;min-height:46px;max-height:140px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.askbar .send{width:46px;height:46px;flex:none;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.askbar .send:disabled{opacity:.5}
+.askbtn{color:var(--blue)}
+.askbar::after{content:'';position:absolute;inset-inline:-16px;top:100%;height:120px;background:var(--bg)}
+.askbar::before{content:'';position:absolute;inset-inline:-16px;bottom:100%;height:14px;background:linear-gradient(transparent,var(--bg))}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 </head>
@@ -221,6 +255,7 @@ nav.tabs[hidden]{display:none}.chip:empty{display:none}
   <main id="view" aria-live="polite">جاري التحميل…</main>
   <nav class="tabs" aria-label="التنقل">
     <button id="tHome" data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6z"/></svg>أجهزتي</button>
+    <button id="tAsk" data-go="ask"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>المساعد</button>
     <button class="add" data-go="add" aria-label="إضافة جهاز"><span class="p"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><em>إضافة</em></button>
     <button id="tPlans" data-go="plans"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>الاشتراك</button>
   </nav>
@@ -235,6 +270,7 @@ const SB_URL = 'https://ifmovxbeszenkzcprejr.supabase.co';
 const SB_KEY = 'sb_publishable_LPQECj41vLZsiVhPQErG_A_1HKGZIMb';
 
 const FN_URL = SB_URL + '/functions/v1/rapid-task';
+const AI_URL = SB_URL + '/functions/v1/damani-ai';
 // ===== ميسّر: المفتاح العام فقط (مسموح يكون في الكود). المفتاح السري في Supabase =====
 const MOYASAR_PK = 'pk_test_CaS26euYJLrKVC3Un9b4vACKirZ1jQjKaduuFXw3';
 const MPF = 'https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.3.4/dist/';
@@ -264,9 +300,19 @@ function today(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
 function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function parse(s){ const [y,m,d]=String(s).slice(0,10).split('-').map(Number); return new Date(y,m-1,d); }
 function addMonths(s,n){ const d=parse(s); const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n); d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())); return d; }
+// مدد الضمان: [شهور، أيام، الاسم]
+const DUR = [[0,1,'يوم'],[0,3,'٣ أيام'],[0,7,'أسبوع'],[0,14,'أسبوعين'],[1,0,'شهر'],[3,0,'٣ شهور'],[6,0,'٦ شهور'],[12,0,'سنة'],[24,0,'سنتين'],[36,0,'٣ سنوات'],[60,0,'٥ سنوات']];
+function endDate(dv){ const d=addMonths(dv.date,+dv.months||0); d.setDate(d.getDate()+(+dv.days||0)); return d; }
+function durText(dv){
+  const m=+dv.months||0, d=+dv.days||0, k=DUR.find(x=>x[0]===m&&x[1]===d); if (k) return k[2];
+  const p=[];
+  if (m){ p.push(m%12===0 ? (m===12?'سنة':m===24?'سنتين':ar(m/12)+(m/12<=10?' سنوات':' سنة')) : (m===1?'شهر':m===2?'شهرين':ar(m)+(m<=10?' شهور':' شهر'))); }
+  if (d){ p.push(d===1?'يوم':d===2?'يومين':ar(d)+(d<=10?' أيام':' يوم')); }
+  return p.join(' و ');
+}
 function fmt(d){ return d.toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long',year:'numeric'}); }
 function info(dv){
-  const end=addMonths(dv.date,+dv.months), start=parse(dv.date), t=today();
+  const end=endDate(dv), start=parse(dv.date), t=today();
   const left=Math.round((end-t)/864e5), total=Math.max(1,Math.round((end-start)/864e5));
   const pct=Math.max(0,Math.min(100,left/total*100));
   const cls=left<0?'over':left<=30?'warn':'';
@@ -275,7 +321,7 @@ function info(dv){
 }
 
 // ===== الحالة =====
-let S = {user:undefined, devices:[], loaded:false, plan:'free', bill:'y', view:'home', sel:null, draft:null, q:'', auth:{mode:'in', email:'', msg:'', err:''}, localCount:0, push:'unknown', pushHide:false};
+let S = {user:undefined, devices:[], loaded:false, plan:'free', bill:'y', view:'home', sel:null, draft:null, q:'', auth:{mode:'in', email:'', msg:'', err:''}, localCount:0, push:'unknown', pushHide:false, chat:[], chatDevice:null, chatDraft:'', chatBusy:false, chatLeft:null};
 let photos = {};      // مسار الصورة ← رابط مؤقت
 let checkout = null, busy = false;
 const configured = !SB_URL.startsWith('__') && !SB_KEY.startsWith('__');
@@ -298,7 +344,7 @@ function arErr(e){
 }
 
 // ===== السيرفر =====
-const fromRow = r => ({id:r.id, name:r.name, cat:r.cat, store:r.store||'', date:r.bought, months:r.months, price:r.price??'', serial:r.serial||'', photo_path:r.photo_path||''});
+const fromRow = r => ({id:r.id, name:r.name, cat:r.cat, store:r.store||'', date:r.bought, months:r.months, days:r.days||0, price:r.price??'', serial:r.serial||'', photo_path:r.photo_path||''});
 async function loadSub(){
   const {data, error} = await sb.from('subscriptions').select('plan,period,expires_at').maybeSingle();
   if (error){ console.error(error); return; }
@@ -341,7 +387,7 @@ async function uploadPhoto(dataUrl){
 async function saveDevice(d){
   let photo_path = d.photo_path || null;
   if (d.newPhoto){ const old = photo_path; photo_path = await uploadPhoto(d.newPhoto); if (old) sb.storage.from('receipts').remove([old]); }
-  const row = {name:d.name.trim(), cat:d.cat, store:d.store||null, bought:d.date, months:+d.months, price:d.price===''?null:+d.price, serial:d.serial||null, photo_path};
+  const row = {name:d.name.trim(), cat:d.cat, store:d.store||null, bought:d.date, months:+d.months||0, days:+d.days||0, price:d.price===''?null:+d.price, serial:d.serial||null, photo_path};
   const q = d.id ? sb.from('devices').update(row).eq('id', d.id).select().single() : sb.from('devices').insert(row).select().single();
   const {data, error} = await q; if (error) throw error;
   const dev = fromRow(data);
@@ -488,6 +534,7 @@ function render(){
   $('planChip').textContent = S.user ? PLANS[S.plan].n : ''; $('planChip').classList.toggle('pro', !!S.user && S.plan!=='free');
   $('tHome').classList.toggle('on', ['home','detail'].includes(S.view));
   $('tPlans').classList.toggle('on', S.view==='plans');
+  $('tAsk')?.classList.toggle('on', S.view==='ask');
   const v = $('view');
   if (!configured){ tabs.hidden=true; v.innerHTML = `<div class="empty"><h3>التطبيق يحتاج إعداد</h3><p>ما انضاف رابط Supabase والمفتاح العام في الكود للحين.</p></div>`; return; }
   if (!sb){ tabs.hidden=true; v.innerHTML = `<div class="empty"><h3>ما قدرنا نحمّل التطبيق</h3><p>تأكد من الإنترنت وحدّث الصفحة.</p></div>`; return; }
@@ -500,6 +547,7 @@ function render(){
   else if (S.view==='add' || S.view==='edit') v.innerHTML = form();
   else if (S.view==='plans') v.innerHTML = plans();
   else if (S.view==='admin') v.innerHTML = adminView();
+  else if (S.view==='ask'){ v.innerHTML = askView(); const l=$('chatEnd'); if (l) l.scrollIntoView({block:'end'}); }
 }
 function authView(){
   const a = S.auth, up = a.mode==='up', reset = a.mode==='reset';
@@ -551,12 +599,13 @@ function detail(){
   <div class="kv">
     <div><span>المتجر</span><b>${esc(d.store||'—')}</b></div>
     <div><span>تاريخ الشراء</span><b>${fmt(parse(d.date))}</b></div>
-    <div><span>مدة الضمان</span><b>${ar(d.months)} شهر</b></div>
+    <div><span>مدة الضمان</span><b>${durText(d)}</b></div>
     <div><span>السعر</span><b>${d.price!==''?money(d.price)+' ر.س':'—'}</b></div>
     <div><span>الرقم التسلسلي</span><b dir="ltr">${esc(d.serial||'—')}</b></div>
   </div>
   ${ph?`<img class="rcpt" src="${esc(ph)}" alt="صورة الفاتورة">`:''}
   <button class="btn" data-act="claim">جهّز طلب صيانة${S.plan==='free'?' (بلس)':''}</button>
+  <button class="btn ghost askbtn" data-act="askDevice">✨ اسأل المساعد عن هذا الجهاز</button>
   <button class="btn ghost" data-act="edit">تعديل</button>
   <button class="btn danger" data-act="del">حذف الجهاز</button>`;
 }
@@ -578,11 +627,57 @@ function form(){
       <div><label for="fPrice">السعر (ر.س)</label><input class="in" id="fPrice" type="number" inputmode="decimal" min="0" value="${esc(d.price)}" placeholder="اختياري"></div>
     </div>
     <label>مدة الضمان</label>
-    <div class="seg" id="fMonths">${[12,24,36,60].map(m=>`<button type="button" data-m="${m}" class="${+d.months===m?'on':''}">${m===12?'سنة':m===24?'سنتين':m===36?'٣ سنوات':'٥ سنوات'}</button>`).join('')}</div>
+    ${durPicker(d)}
     <label for="fSerial">الرقم التسلسلي</label>
     <input class="in" id="fSerial" dir="ltr" value="${esc(d.serial)}" placeholder="اختياري">
     <button class="btn hot" type="submit" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':S.view==='edit'?'احفظ التعديل':'احفظ الجهاز'}</button>
   </form>`;
+}
+function durPicker(d){
+  const m=+d.months||0, dd=+d.days||0, known=DUR.some(x=>x[0]===m&&x[1]===dd), custom=d.custom||!known;
+  const cu = d.cu || (dd ? 'd' : m%12===0 ? 'y' : 'm'), cn = d.cn ?? (cu==='d'?dd:cu==='y'?m/12:m);
+  return `<div class="seg" id="fMonths">${DUR.map(([mm,ddd,n])=>`<button type="button" data-dur="${mm},${ddd}" class="${!custom&&m===mm&&dd===ddd?'on':''}">${n}</button>`).join('')}<button type="button" data-dur="custom" class="${custom?'on':''}">مدة ثانية</button></div>
+  ${custom?`<div class="durx"><input class="in" id="fDurN" type="number" inputmode="numeric" min="1" max="${cu==='d'?3650:cu==='y'?20:240}" value="${esc(cn||'')}" placeholder="العدد" aria-label="عدد"><div class="seg" id="fDurU">${[['d','يوم'],['m','شهر'],['y','سنة']].map(([k,n])=>`<button type="button" data-du="${k}" class="${cu===k?'on':''}">${n}</button>`).join('')}</div></div>`:''}`;
+}
+function applyCustomDur(){
+  const d=S.draft, n=Math.max(0,Math.floor(+d.cn||0)), u=d.cu||'m';
+  if (u==='d'){ d.months=0; d.days=Math.min(n,3650); }
+  else if (u==='y'){ d.months=Math.min(n*12,240); d.days=0; }
+  else { d.months=Math.min(n,240); d.days=0; }
+}
+// ===== المساعد الذكي =====
+const AI_TIPS = ['كيف أطلع رقم الوكيل؟','كيف آخذ حقي إذا المتجر رفض الصيانة؟','اكتب لي رسالة للوكيل عن عطل','وش الفرق بين الاسترجاع والاستبدال؟'];
+function md(t){ // تنسيق بسيط وآمن للرد
+  return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b>$1</b>').replace(/\n/g,'<br>');
+}
+function askView(){
+  const c=S.chat, dev=S.chatDevice && S.devices.find(x=>x.id===S.chatDevice);
+  let h = `<div class="askhead"><h2>المساعد الذكي</h2>${c.length?`<button data-act="chatNew">محادثة جديدة</button>`:''}</div>`;
+  if (dev) h += `<div class="askdev">${ico(dev.cat,20)}<span>تسأل عن: <b>${esc(dev.name)}</b></span><button data-act="chatNoDev" aria-label="إلغاء الجهاز">✕</button></div>`;
+  if (!c.length) h += `<div class="askintro"><b>اسألني عن الضمان وحقوقك</b><p>أساعدك تلقى رقم الوكيل، تعرف حقك، وأكتب لك رسالة جاهزة للمتجر أو الوكيل.</p><div class="tips">${AI_TIPS.map(q=>`<button data-tip="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
+  h += `<div class="chat">${c.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'ai'}">${m.role==='user'?esc(m.content).replace(/\n/g,'<br>'):md(m.content)}${m.role==='assistant'?`<button class="mcopy" data-act="chatCopy" data-i="${i}">نسخ</button>`:''}</div>`).join('')}${S.chatBusy?`<div class="msg ai typing"><span></span><span></span><span></span></div>`:''}<div id="chatEnd"></div></div>`;
+  h += `<p class="aifoot">${S.chatLeft!=null?`باقي لك اليوم ${ar(S.chatLeft)} رسالة · `:''}المساعد ممكن يغلط، تأكد من المعلومات المهمة.</p>`;
+  h += `<form class="askbar" id="askForm"><textarea id="askIn" rows="1" maxlength="2000" placeholder="اكتب سؤالك…">${esc(S.chatDraft||'')}</textarea><button class="send" type="submit" aria-label="إرسال" ${S.chatBusy?'disabled':''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></form>`;
+  return h;
+}
+async function askAI(q){
+  q=String(q||'').trim(); if (!q || S.chatBusy) return;
+  S.chat.push({role:'user', content:q}); S.chatDraft=''; S.chatBusy=true; render();
+  try{
+    const {data} = await sb.auth.getSession();
+    const r = await fetch(AI_URL, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+data.session.access_token}, body:JSON.stringify({messages:S.chat.slice(-12), device_id:S.chatDevice||undefined})});
+    const j = await r.json().catch(()=>({}));
+    if (r.status===429 && j.error==='limit'){
+      S.chat.pop(); S.chatDraft=q; S.chatLeft=0;
+      toast(j.paid?'خلصت رسائلك لليوم. ترجع بكرة':'خلصت رسائلك المجانية اليوم. بلس فيها ٤٠ يومياً');
+    } else if (!r.ok || !j.answer){
+      S.chat.pop(); S.chatDraft=q;
+      toast(j.error==='busy'?'المساعد مشغول، جرّب بعد شوي':'ما قدرنا نوصل للمساعد، جرّب مرة ثانية');
+    } else {
+      S.chat.push({role:'assistant', content:j.answer}); if (j.left!=null) S.chatLeft=j.left;
+    }
+  }catch(err){ S.chat.pop(); S.chatDraft=q; toast('تأكد من الإنترنت وجرّب مرة ثانية'); }
+  S.chatBusy=false; render();
 }
 function plans(){
   const y = S.bill==='y', e = S.user?.email || '';
@@ -762,7 +857,7 @@ async function resumePayment(){
 // ===== أدوات =====
 function startAdd(){
   if (S.devices.length >= PLANS[S.plan].limit){ toast('الباقة المجانية لـ٣ أجهزة. رقّ باقتك'); return go('plans'); }
-  S.draft = {id:'', name:'', cat:'other', store:'', date:ymd(today()), months:24, price:'', serial:'', photo_path:'', newPhoto:''}; go('add');
+  S.draft = {id:'', name:'', cat:'other', store:'', date:ymd(today()), months:24, days:0, custom:false, price:'', serial:'', photo_path:'', newPhoto:''}; go('add');
 }
 function readImage(file){
   return new Promise((ok,no)=>{ const img=new Image(), url=URL.createObjectURL(file);
@@ -779,7 +874,14 @@ document.addEventListener('click', async e => {
   if (t.dataset.go){ return t.dataset.go==='add' ? startAdd() : go(t.dataset.go, t.dataset.go==='detail'?S.sel:null); }
   if (t.dataset.open) return go('detail', t.dataset.open);
   if (t.dataset.cat){ S.draft.cat=t.dataset.cat; t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t)); return; }
-  if (t.dataset.m){ S.draft.months=+t.dataset.m; t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t)); return; }
+  if (t.dataset.dur){
+    const d=S.draft;
+    if (t.dataset.dur==='custom'){ d.custom=true; d.cu = d.days ? 'd' : (d.months%12===0?'y':'m'); d.cn = d.cu==='d'?d.days:d.cu==='y'?d.months/12:d.months; }
+    else { const [mm,dd]=t.dataset.dur.split(',').map(Number); d.months=mm; d.days=dd; d.custom=false; d.cn=undefined; d.cu=undefined; }
+    render(); if (d.custom) $('fDurN')?.focus(); return;
+  }
+  if (t.dataset.du){ S.draft.cu=t.dataset.du; applyCustomDur(); render(); return; }
+  if (t.dataset.tip) return askAI(t.dataset.tip);
   if (t.dataset.bill){ S.bill=t.dataset.bill; savePrefs(); return render(); }
   if (t.dataset.plan) return openCheckout(t.dataset.plan);
   const a = t.dataset.act;
@@ -805,6 +907,10 @@ document.addEventListener('click', async e => {
   }
   else if (a==='copy'){ try{ await navigator.clipboard.writeText($('claimTxt').value); toast('تم النسخ'); }catch(err){ $('claimTxt').select(); toast('حدّد النص وانسخه يدوياً'); } }
   else if (a==='closeSheet') closeSheet();
+  else if (a==='askDevice'){ if (S.chatDevice!==S.sel){ S.chat=[]; } S.chatDevice=S.sel; go('ask'); }
+  else if (a==='chatNew'){ S.chat=[]; S.chatDevice=null; S.chatDraft=''; render(); }
+  else if (a==='chatNoDev'){ S.chatDevice=null; render(); }
+  else if (a==='chatCopy'){ const m=S.chat[+t.dataset.i]; try{ await navigator.clipboard.writeText(m.content.replace(/\*\*/g,'')); toast('تم النسخ'); }catch(err){ toast('ما قدرنا ننسخ'); } }
   else if (a==='payTransfer'){ checkout.step='transfer'; drawSheet(); }
   else if (a==='payCard'){ checkout.step='form'; drawSheet(); }
   else if (a==='sendTransfer'){ if (!busy) await sendTransfer(); }
@@ -823,10 +929,12 @@ $('sheetBg').addEventListener('click', e => { if (e.target.id==='sheetBg') close
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeSheet(); });
 document.addEventListener('input', e => {
   if (e.target.id==='aEmail'){ S.auth.email=e.target.value; return; }
+  if (e.target.id==='askIn'){ S.chatDraft=e.target.value; e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'; return; }
   if (e.target.id==='q'){ S.q=e.target.value; const pos=e.target.selectionStart; render(); const q=$('q'); q.focus(); q.setSelectionRange(pos,pos); return; }
   if (!S.draft) return;
   const map={fName:'name',fStore:'store',fDate:'date',fPrice:'price',fSerial:'serial'};
   if (map[e.target.id]) S.draft[map[e.target.id]]=e.target.value;
+  if (e.target.id==='fDurN'){ S.draft.cn=e.target.value; applyCustomDur(); }
 });
 document.addEventListener('change', async e => {
   if (e.target.id==='tPhoto' && e.target.files[0] && checkout){ try{ checkout.receipt = await readImage(e.target.files[0]); drawTransfer(); }catch(err){ toast('ما قدرنا نقرأ الصورة'); } return; }
@@ -855,10 +963,12 @@ document.addEventListener('submit', async e => {
     }catch(err){ a.err=arErr(err); }
     busy=false; render(); return;
   }
+  if (e.target.id==='askForm'){ return askAI($('askIn').value); }
   if (e.target.id==='f'){
     const d=S.draft;
     if (!d.name.trim()){ $('fName').focus(); return toast('اكتب اسم الجهاز'); }
     if (!d.date) return toast('اختر تاريخ الشراء');
+    if (!((+d.months||0)>0 || (+d.days||0)>0)){ $('fDurN')?.focus(); return toast('اختر مدة الضمان'); }
     await withBusy(async()=>{ const id=await saveDevice(d); S.draft=null; S.view='detail'; S.sel=id; toast('انحفظ الجهاز في حسابك'); });
   }
 });
@@ -871,7 +981,7 @@ async function askNewPassword(){
     const {error}=await sb.auth.updateUser({password:p}); if (error) return toast(arErr(error)); closeSheet(); toast('تغيّرت كلمة السر'); });
 }
 
-addEventListener('claude:export', e => e.detail.setRows('#list', S.devices.map(d=>{ const i=info(d); return {'الجهاز':d.name,'المتجر':d.store,'تاريخ الشراء':d.date,'مدة الضمان (شهر)':d.months,'ينتهي':ymd(i.end),'الأيام المتبقية':i.left}; })));
+addEventListener('claude:export', e => e.detail.setRows('#list', S.devices.map(d=>{ const i=info(d); return {'الجهاز':d.name,'المتجر':d.store,'تاريخ الشراء':d.date,'مدة الضمان':durText(d),'ينتهي':ymd(i.end),'الأيام المتبقية':i.left}; })));
 
 // ===== التشغيل =====
 const p = prefs(); if (p.bill) S.bill=p.bill;
