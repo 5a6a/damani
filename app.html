@@ -181,13 +181,15 @@ nav.tabs[hidden]{display:none}.chip:empty{display:none}
 @keyframes bob{50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.pointer{animation:none}}
 
-.mpfbox{background:#fff;color:#111;border-radius:16px;padding:14px 12px;margin:0 0 10px;min-height:120px}
+.mpfbox{color-scheme:light;background:#fff;color:#111;border-radius:16px;padding:14px 12px;margin:0 0 10px;min-height:120px}
 .mpfbox .loading{color:#555}
 .testnote{background:#fff6d6;color:#5a4500;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:0 0 10px;line-height:1.7}
 .testnote b{margin-left:4px}
 .subinfo{display:grid;gap:2px;background:var(--osoft);color:var(--ok);border-radius:16px;padding:12px 14px;margin:0 0 16px}
 .subinfo span{color:var(--ink);font-size:14px}
 .spin.big{width:40px;height:40px;border-width:4px}
+.mpfbox input{background:#fff!important;color:#111!important;-webkit-text-fill-color:#111}
+.mpfbox input::placeholder{color:#9ca3af!important;-webkit-text-fill-color:#9ca3af}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 </head>
@@ -595,7 +597,7 @@ function drawSheet(){
   if (c.step==='failed'){ sh.innerHTML=`<div class="grab"></div><div class="done"><h2 style="font-size:24px">ما تمّ الدفع</h2><p class="mute" style="margin-top:6px">${esc(c.msg||'ما انخصم منك شي. جرّب مرة ثانية أو استخدم بطاقة ثانية.')}</p></div><button class="btn" data-act="retryPay">جرّب مرة ثانية</button><button class="btn ghost" data-act="closeSheet">إغلاق</button>`; return; }
   sh.innerHTML=`<div class="grab"></div><h2 style="font-size:24px">الدفع</h2>
   <div class="sum"><span>باقة ${p.n} · ${y?'سنة كاملة':'شهر'}</span><b>${money(amt)} ر.س</b></div>
-  ${TEST_MODE?'<div class="testnote"><b>وضع الاختبار</b> ما ينخصم شي. جرّب ببطاقة: <span dir="ltr">4111 1111 1111 1111</span>، وأي تاريخ مستقبلي، وأي CVC.</div>':''}
+  ${TEST_MODE?'<div class="testnote"><b>وضع الاختبار</b> ما ينخصم شي. استخدم بطاقات الاختبار من توثيق ميسّر، واكتب الاسم الأول والأخير بالإنجليزي.</div>':''}
   <div class="mpfbox"><div id="mpf"><div class="loading"><span class="spin"></span>نجهّز صفحة الدفع…</div></div></div>
   <button class="btn ghost" data-act="closeSheet">إلغاء</button>
   <p class="fine">بيانات البطاقة تروح لميسّر مباشرة، وما تنحفظ عندنا.</p>`;
