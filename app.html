@@ -672,7 +672,7 @@ async function askAI(q){
       toast(j.paid?'خلصت رسائلك لليوم. ترجع بكرة':'خلصت رسائلك المجانية اليوم. بلس فيها ٤٠ يومياً');
     } else if (!r.ok || !j.answer){
       S.chat.pop(); S.chatDraft=q;
-      toast(j.error==='busy'?'المساعد مشغول، جرّب بعد شوي':'ما قدرنا نوصل للمساعد، جرّب مرة ثانية');
+      toast(j.error==='busy'?'المساعد مشغول، جرّب بعد شوي':S.isAdmin?('خطأ: '+(j.error||r.status)):'ما قدرنا نوصل للمساعد، جرّب مرة ثانية');
     } else {
       S.chat.push({role:'assistant', content:j.answer}); if (j.left!=null) S.chatLeft=j.left;
     }
