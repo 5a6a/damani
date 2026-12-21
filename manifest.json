@@ -1,0 +1,13 @@
+{
+  "name": "ضماني",
+  "short_name": "ضماني",
+  "description": "حارس ضمانات أجهزتك",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0f1a4a",
+  "theme_color": "#0f1a4a",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
