@@ -158,6 +158,28 @@ nav.tabs[hidden]{display:none}.chip:empty{display:none}
 .gbtn:disabled{opacity:.6}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute,#8a90a6);font-size:13px;margin:16px 0 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.inst{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#1d2fb8,#0f1a4a);color:#fff;border-radius:18px;padding:12px;margin:0 0 14px;box-shadow:0 8px 24px rgba(15,26,74,.25)}
+.auth .inst{margin-top:22px}
+.inst img{border-radius:11px;flex:none;background:#0f1a4a}
+.inst div{flex:1;min-width:0}
+.inst b{display:block;font-size:15px}
+.inst span{font-size:12.5px;opacity:.8;line-height:1.5;display:block}
+.inst .on{background:#fff;color:#1d2fb8;border-radius:12px;min-height:40px;padding:0 14px;font-weight:700;flex:none}
+.inst .x{color:#fff;opacity:.7;min-width:30px;min-height:40px;flex:none}
+.insthead{display:flex;gap:14px;align-items:center;margin:4px 0 14px}
+.insthead img{border-radius:16px;flex:none;box-shadow:0 6px 18px rgba(15,26,74,.3)}
+.insthead h2{font-size:22px;margin:0 0 2px}
+.insthead p{margin:0;font-size:14px}
+.isteps{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.isteps li{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.6}
+.isteps small{color:var(--mute);font-size:12.5px}
+.ii{width:40px;height:40px;border-radius:12px;background:var(--card);color:var(--blue);display:grid;place-items:center;font-weight:700;flex:none;font-size:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.why{display:grid;gap:4px;background:var(--bsoft);border-radius:14px;padding:12px;margin-bottom:14px;font-size:14px}
+.why span{color:var(--ink)}
+.pointer{text-align:center;color:var(--blue);font-weight:700;font-size:14px;margin:-4px 0 10px;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.pointer{animation:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 </head>
@@ -349,10 +371,43 @@ async function testPush(){
   if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
   toast(j.sent ? 'أرسلنا تنبيه تجريبي، شوف شاشة القفل' : 'ما لقينا جوال مفعّل. فعّل التنبيهات أول');
 }
+const isAndroid = /Android/i.test(navigator.userAgent);
+const inOtherIOSBrowser = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; render(); });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; S.installHide = true; render(); toast('انضاف ضماني لشاشتك ✅'); });
+function installHidden(){ try{ return +localStorage.getItem('damani.installHide')>Date.now(); }catch(e){ return false; } }
+function showInstall(){ return !standalone && !S.installHide && !installHidden() && (isIOS || isAndroid || deferredPrompt); }
+const SHARE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 11v8a2 2 0 002 2h10a2 2 0 002-2v-8"/></svg>';
+const PLUS_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>';
+function installBanner(){
+  if (!showInstall()) return '';
+  return `<div class="inst"><img src="icon.png" alt="" width="44" height="44"><div><b>أضف ضماني لشاشتك الرئيسية</b><span>يفتح زي التطبيق، وتوصلك التنبيهات قبل ما ينتهي الضمان</span></div><button data-act="install" class="on">${deferredPrompt?'ثبّت':'كيف؟'}</button><button data-act="installHide" aria-label="لاحقاً" class="x">✕</button></div>`;
+}
+async function doInstall(){
+  if (deferredPrompt){ deferredPrompt.prompt(); const r = await deferredPrompt.userChoice; deferredPrompt = null; if (r.outcome!=='accepted') toast('تقدر تضيفه بعدين من نفس الزر'); render(); return; }
+  installSheet();
+}
 function installSheet(){
-  $('sheet').innerHTML = `<div class="grab"></div><h2 style="font-size:24px">أضف ضماني لشاشتك أول</h2>
-  <p class="mute" style="margin:6px 0 14px">في الآيفون، الإشعارات تشتغل بس لما تفتح ضماني من أيقونته في الشاشة الرئيسية.</p>
-  <div class="kv"><div><span>١</span><b>اضغط زر المشاركة ⬆️ تحت في Safari</b></div><div><span>٢</span><b>اختر «إضافة إلى الشاشة الرئيسية»</b></div><div><span>٣</span><b>اضغط «إضافة»</b></div><div><span>٤</span><b>افتح ضماني من الأيقونة، وسجّل دخول، وفعّل التنبيهات</b></div></div>
+  let steps;
+  if (isAndroid) steps = [
+    ['⋮', 'اضغط القائمة <b>⋮</b> فوق في المتصفح'],
+    [PLUS_SVG, 'اختر <b>«إضافة إلى الشاشة الرئيسية»</b> أو <b>«تثبيت التطبيق»</b>'],
+    ['✓', 'اضغط <b>«إضافة»</b>، وافتح ضماني من أيقونته']];
+  else if (inOtherIOSBrowser) steps = [
+    [SHARE_SVG, 'اضغط زر المشاركة <b>⬆️</b> فوق جنب الرابط'],
+    [PLUS_SVG, 'انزل واختر <b>«إضافة إلى الشاشة الرئيسية»</b>'],
+    ['✓', 'اضغط <b>«إضافة»</b>، وافتح ضماني من أيقونته']];
+  else steps = [
+    ['•••', 'اضغط زر <b>•••</b> تحت في Safari<br><small>(أو زر المشاركة <b>⬆️</b> لو كان ظاهر)</small>'],
+    [SHARE_SVG, 'اختر <b>«مشاركة»</b>'],
+    [PLUS_SVG, 'انزل واختر <b>«إضافة إلى الشاشة الرئيسية»</b><br><small>لو ما لقيته، اضغط «عرض المزيد»</small>'],
+    ['✓', 'خلّ <b>«فتح كتطبيق ويب»</b> شغّال، واضغط <b>«إضافة»</b>']];
+  $('sheet').innerHTML = `<div class="grab"></div>
+  <div class="insthead"><img src="icon.png" alt="" width="64" height="64"><div><h2>أضف ضماني لشاشتك</h2><p class="mute">يصير عندك أيقونة زي أي تطبيق، بدون App Store، ومجاناً.</p></div></div>
+  <ol class="isteps">${steps.map(([i,t])=>`<li><span class="ii">${i}</span><span>${t}</span></li>`).join('')}</ol>
+  <div class="why"><b>ليش أضيفه؟</b><span>🔔 في الآيفون، تنبيهات الضمان ما توصل إلا لما تفتح ضماني من أيقونته.</span><span>⚡ يفتح أسرع وبشاشة كاملة.</span></div>
+  ${isIOS && !inOtherIOSBrowser ? '<div class="pointer" aria-hidden="true">الزر تحت هنا ↓</div>' : ''}
   <button class="btn" data-act="closeSheet">فهمت</button>`;
   $('sheetBg').classList.add('open');
 }
@@ -364,6 +419,7 @@ function deniedSheet(){
   $('sheetBg').classList.add('open');
 }
 function pushBanner(){
+  if (showInstall()) return '';
   if (S.pushHide || !['off','needs-install','denied'].includes(S.push)) return '';
   return `<div class="notif"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg><div><b>فعّل التنبيهات</b><span>نذكّرك على شاشة القفل قبل ما ينتهي أي ضمان</span></div><button data-act="pushOn" class="on">فعّل</button><button data-act="pushHide" aria-label="لاحقاً" class="x">✕</button></div>`;
 }
@@ -410,6 +466,7 @@ function authView(){
     ${a.msg?`<div class="okmsg">${esc(a.msg)}</div>`:''}
     <button class="btn hot" type="submit" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':reset?'أرسل الرابط':up?'أنشئ الحساب':'دخول'}</button>
   </form>
+  ${reset?'':installBanner()}
   ${reset?'<button class="link" data-auth="in">رجوع لتسجيل الدخول</button>':up?'':'<button class="link" data-auth="reset">نسيت كلمة السر؟</button>'}
   </div>`;
 }
@@ -421,6 +478,7 @@ function home(){
   const active = list.filter(x=>x.i.left>=0).length;
   let h = '';
   if (S.localCount) h += `<div class="demo"><span>عندك ${ar(S.localCount)} أجهزة محفوظة في الجوال</span><button data-act="import">انقلها لحسابك</button></div>`;
+  h += installBanner();
   h += pushBanner();
   h += `<div class="hello"><h2>أجهزتي</h2><span>${ar(active)} محمي من ${ar(list.length)}</span></div>`;
   if (soon) h += `<button class="alert" data-open="${esc(soon.d.id)}">${ringSvg(soon.i,46,'#ff5a36')}<div><b>ضمان ${esc(soon.d.name)} ينتهي بعد ${ar(soon.i.left)} يوم</b><span>افحص الجهاز الحين قبل ما يفوتك</span></div></button>`;
@@ -540,6 +598,8 @@ document.addEventListener('click', async e => {
   else if (a==='import'){ await withBusy(async()=>{ const n=await importLocal(); await signPhotos(); toast(`انتقلت ${ar(n)} أجهزة لحسابك`); }); }
   else if (a==='logout'){ try{ const sub = ('serviceWorker' in navigator) && await currentSub(); if (sub) await sb.rpc('delete_push_sub',{p_endpoint:sub.endpoint}); }catch(err){} await sb.auth.signOut(); }
   else if (a==='google'){ await withBusy(async()=>{ const {error}=await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo: location.origin+location.pathname, queryParams:{prompt:'select_account'}}}); if (error) throw error; await new Promise(r=>setTimeout(r,4000)); }); }
+  else if (a==='install'){ await doInstall(); }
+  else if (a==='installHide'){ S.installHide=true; try{ localStorage.setItem('damani.installHide', Date.now()+3*864e5); }catch(err){} render(); toast('بنذكّرك بعد ٣ أيام'); }
   else if (a==='pushOn'){ await withBusy(enablePush); }
   else if (a==='pushOff'){ await withBusy(disablePush); }
   else if (a==='pushTest'){ await withBusy(testPush); }
