@@ -180,6 +180,14 @@ nav.tabs[hidden]{display:none}.chip:empty{display:none}
 .pointer{text-align:center;color:var(--blue);font-weight:700;font-size:14px;margin:-4px 0 10px;animation:bob 1.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.pointer{animation:none}}
+
+.mpfbox{background:#fff;color:#111;border-radius:16px;padding:14px 12px;margin:0 0 10px;min-height:120px}
+.mpfbox .loading{color:#555}
+.testnote{background:#fff6d6;color:#5a4500;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:0 0 10px;line-height:1.7}
+.testnote b{margin-left:4px}
+.subinfo{display:grid;gap:2px;background:var(--osoft);color:var(--ok);border-radius:16px;padding:12px 14px;margin:0 0 16px}
+.subinfo span{color:var(--ink);font-size:14px}
+.spin.big{width:40px;height:40px;border-width:4px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 </head>
@@ -206,6 +214,9 @@ const SB_URL = 'https://ifmovxbeszenkzcprejr.supabase.co';
 const SB_KEY = 'sb_publishable_LPQECj41vLZsiVhPQErG_A_1HKGZIMb';
 
 const FN_URL = SB_URL + '/functions/v1/rapid-task';
+// ===== ميسّر: المفتاح العام فقط (مسموح يكون في الكود). المفتاح السري في Supabase =====
+const MOYASAR_PK = 'pk_test_CaS26euYJLrKVC3Un9b4vACKirZ1jQjKaduuFXw3';
+const MPF = 'https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.3.4/dist/';
 const LOCAL_KEY = 'damani-app-v1';
 const PREF_KEY = 'damani-prefs-v1';
 const CATS = {
@@ -222,7 +233,6 @@ const PLANS = {
   plus:{n:'بلس',m:4.99,y:49,limit:Infinity,f:['أجهزة بلا حد','طلب صيانة جاهز','نسخة احتياطية']},
   family:{n:'عائلي',m:7.99,y:79,limit:Infinity,f:['كل ما في بلس','مشاركة مع ٥ أفراد','تنبيهات لكل فرد']}
 };
-const PAY = [['apple','Apple Pay','#000','#fff',''],['mada','مدى','#fff','#0d6b3a','border:1px solid #d7dbe4'],['card','فيزا / ماستركارد','#1a1f71','#fff',''],['stc','STC Pay','#4f008c','#fff','']];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -251,7 +261,7 @@ const configured = !SB_URL.startsWith('__') && !SB_KEY.startsWith('__');
 const sb = configured && window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true}}) : null;
 
 function prefs(){ try{ return JSON.parse(localStorage.getItem(PREF_KEY))||{}; }catch(e){ return {}; } }
-function savePrefs(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({plan:S.plan, bill:S.bill})); }catch(e){} }
+function savePrefs(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({bill:S.bill})); }catch(e){} }
 function localDevices(){ try{ const d=JSON.parse(localStorage.getItem(LOCAL_KEY)); return (d&&Array.isArray(d.devices))?d.devices.filter(x=>!x.sample):[]; }catch(e){ return []; } }
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2600); }
 function arErr(e){
@@ -268,6 +278,15 @@ function arErr(e){
 
 // ===== السيرفر =====
 const fromRow = r => ({id:r.id, name:r.name, cat:r.cat, store:r.store||'', date:r.bought, months:r.months, price:r.price??'', serial:r.serial||'', photo_path:r.photo_path||''});
+async function loadSub(){
+  const {data, error} = await sb.from('subscriptions').select('plan,period,expires_at').maybeSingle();
+  if (error){ console.error(error); return; }
+  applySub(data);
+}
+function applySub(row){
+  const ok = row && new Date(row.expires_at) > new Date();
+  S.plan = ok ? row.plan : 'free'; S.subEnd = ok ? new Date(row.expires_at) : null; S.subPeriod = ok ? row.period : null;
+}
 async function loadDevices(){
   const {data, error} = await sb.from('devices').select('*').order('created_at');
   if (error) throw error;
@@ -537,6 +556,7 @@ function plans(){
   const y = S.bill==='y', e = S.user?.email || '';
   return `<div class="acct"><span class="av">${esc((e[0]||'?').toUpperCase())}</span><div><b>${esc(e)}</b><small>${ar(S.devices.length)} أجهزة محفوظة في حسابك</small></div><button data-act="logout">خروج</button></div>
   ${pushCard()}
+  ${S.subEnd?`<div class="subinfo"><b>أنت على باقة ${PLANS[S.plan].n} ✅</b><span>شغّالة لين ${fmt(S.subEnd)}. تقدر تجدّد قبلها، والمدة الجديدة تنضاف على الباقية.</span></div>`:''}
   <h2 style="font-size:26px;margin-bottom:4px">اختر باقتك</h2><p class="mute" style="margin-bottom:14px">ألغِ في أي وقت. وأجهزتك تبقى محفوظة.</p>
   <div class="bill" role="group" aria-label="مدة الفوترة"><button data-bill="m" class="${y?'':'on'}">شهري</button><button data-bill="y" class="${y?'on':''}">سنوي<em>وفّر ١٨٪</em></button></div>
   <div class="plans">${Object.entries(PLANS).map(([k,p])=>{
@@ -544,25 +564,87 @@ function plans(){
     const badge = S.plan===k ? '<span class="cur">باقتك الحالية</span>' : k==='plus' ? '<span class="tag">الأكثر اختياراً</span>' : '';
     return `<button class="plan ${S.plan===k?'on':''}" data-plan="${k}"><span class="h"><h3>${p.n}</h3>${badge}</span>${price}<ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul></button>`;
   }).join('')}</div>
-  <p class="fine">الأسعار شاملة ضريبة القيمة المضافة. الدفع تجريبي للحين.</p>`;
+  <p class="fine">الأسعار شاملة ضريبة القيمة المضافة. الدفع آمن عن طريق ميسّر، وما فيه سحب تلقائي: تجدّد بنفسك لما تبي.${TEST_MODE?'<br><b>وضع الاختبار:</b> ما ينخصم أي مبلغ.':''}</p>`;
 }
 
-// ===== الدفع (تجريبي) =====
+// ===== الدفع عن طريق ميسّر =====
+const TEST_MODE = MOYASAR_PK.startsWith('pk_test_');
+const PENDING_KEY = 'damani-pending-pay';
+let mpfLoading = null;
+function loadMoyasar(){
+  if (window.Moyasar) return Promise.resolve();
+  if (mpfLoading) return mpfLoading;
+  mpfLoading = new Promise((ok, bad) => {
+    const l = document.createElement('link'); l.rel='stylesheet'; l.href=MPF+'moyasar.css'; document.head.appendChild(l);
+    const sc = document.createElement('script'); sc.src=MPF+'moyasar.umd.js'; sc.onload=()=>ok(); sc.onerror=()=>{ mpfLoading=null; bad(new Error('ما قدرنا نحمّل صفحة الدفع. تأكد من الإنترنت')); };
+    document.head.appendChild(sc);
+  });
+  return mpfLoading;
+}
 function openCheckout(k){
-  if (k===S.plan) return toast('هذي باقتك الحالية');
-  if (k==='free'){ S.plan='free'; savePrefs(); render(); return toast('رجعت للباقة المجانية'); }
-  checkout = {plan:k, pay:'apple', step:'pick'}; drawSheet(); $('sheetBg').classList.add('open');
+  if (k==='free'){ return toast(S.plan==='free' ? 'هذي باقتك الحالية' : `باقتك المدفوعة شغّالة لين ${fmt(S.subEnd)}، وبعدها ترجع مجانية تلقائياً`); }
+  if (S.plan!=='free' && S.plan!==k) return toast(`أنت على ${PLANS[S.plan].n} لين ${fmt(S.subEnd)}. تقدر تغيّر الباقة بعد ما تنتهي`);
+  if (!MOYASAR_PK.startsWith('pk_')) return toast('الدفع ما انربط للحين');
+  checkout = {plan:k, step:'form'}; drawSheet(); $('sheetBg').classList.add('open');
 }
 function closeSheet(){ $('sheetBg').classList.remove('open'); checkout=null; }
 function drawSheet(){
   const c=checkout, p=PLANS[c.plan], y=S.bill==='y', amt=y?p.y:p.m, sh=$('sheet');
-  if (c.step==='done'){ sh.innerHTML=`<div class="grab"></div><div class="done"><div class="ck"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 style="font-size:26px">مبروك! صرت على ${p.n}</h2><p class="mute" style="margin-top:6px">كل مزايا الباقة مفعّلة الحين.</p></div><button class="btn" data-act="closeSheet">تمام</button><p class="fine">وضع تجريبي: ما انخصم أي مبلغ.</p>`; return; }
+  if (c.step==='verifying'){ sh.innerHTML=`<div class="grab"></div><div class="done"><span class="spin big"></span><h2 style="font-size:22px;margin-top:14px">نتأكد من الدفع…</h2><p class="mute">لحظة، لا تسكّر التطبيق.</p></div>`; return; }
+  if (c.step==='done'){ sh.innerHTML=`<div class="grab"></div><div class="done"><div class="ck"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 style="font-size:26px">مبروك! صرت على ${PLANS[S.plan].n}</h2><p class="mute" style="margin-top:6px">كل مزايا الباقة مفعّلة لين ${fmt(S.subEnd)}.</p></div><button class="btn" data-act="closeSheet">تمام</button>${TEST_MODE?'<p class="fine">وضع الاختبار: ما انخصم أي مبلغ.</p>':''}`; return; }
+  if (c.step==='failed'){ sh.innerHTML=`<div class="grab"></div><div class="done"><h2 style="font-size:24px">ما تمّ الدفع</h2><p class="mute" style="margin-top:6px">${esc(c.msg||'ما انخصم منك شي. جرّب مرة ثانية أو استخدم بطاقة ثانية.')}</p></div><button class="btn" data-act="retryPay">جرّب مرة ثانية</button><button class="btn ghost" data-act="closeSheet">إغلاق</button>`; return; }
   sh.innerHTML=`<div class="grab"></div><h2 style="font-size:24px">الدفع</h2>
-  <div class="sum"><span>باقة ${p.n} · ${y?'سنوي':'شهري'}</span><b>${money(amt)} ر.س</b></div>
-  <div class="pm" role="radiogroup" aria-label="طريقة الدفع">${PAY.map(([k,n,bg,fg,st])=>`<button role="radio" aria-checked="${c.pay===k}" data-pay="${k}" class="${c.pay===k?'on':''}"><span class="lg" style="background:${bg};color:${fg};${st}">${k==='apple'?'Pay':k==='mada'?'مدى':k==='card'?'VISA':'stc'}</span>${n}<span class="rd"></span></button>`).join('')}</div>
-  <button class="btn ${c.pay==='apple'?'':'hot'}" data-act="pay" ${c.step==='busy'?'disabled':''} style="${c.pay==='apple'?'background:#000':''}">${c.step==='busy'?'<span class="spin"></span>':`ادفع ${money(amt)} ر.س`}</button>
+  <div class="sum"><span>باقة ${p.n} · ${y?'سنة كاملة':'شهر'}</span><b>${money(amt)} ر.س</b></div>
+  ${TEST_MODE?'<div class="testnote"><b>وضع الاختبار</b> ما ينخصم شي. جرّب ببطاقة: <span dir="ltr">4111 1111 1111 1111</span>، وأي تاريخ مستقبلي، وأي CVC.</div>':''}
+  <div class="mpfbox"><div id="mpf"><div class="loading"><span class="spin"></span>نجهّز صفحة الدفع…</div></div></div>
   <button class="btn ghost" data-act="closeSheet">إلغاء</button>
-  <p class="fine">وضع تجريبي: ما فيه دفع حقيقي ولا نطلب بيانات بطاقة. الدفع الفعلي يتفعّل بعد ربط بوابة دفع مرخّصة.</p>`;
+  <p class="fine">بيانات البطاقة تروح لميسّر مباشرة، وما تنحفظ عندنا.</p>`;
+  loadMoyasar().then(()=>{
+    if (!checkout || checkout.step!=='form' || !$('mpf')) return;
+    $('mpf').innerHTML='';
+    Moyasar.init({
+      element: '#mpf',
+      amount: Math.round(amt*100),
+      currency: 'SAR',
+      description: `ضماني ${p.n} - ${y?'سنوي':'شهري'}`,
+      publishable_api_key: MOYASAR_PK,
+      callback_url: location.origin + location.pathname + '?pay=1',
+      methods: ['creditcard','stcpay'],
+      supported_networks: ['mada','visa','mastercard'],
+      language: 'ar',
+      metadata: {user_id: S.user.id, plan: c.plan, period: y?'y':'m'},
+      on_completed: async function(payment){ try{ localStorage.setItem(PENDING_KEY, payment.id); }catch(e){} },
+    });
+  }).catch(err=>{ if ($('mpf')) $('mpf').innerHTML=`<p class="err">${esc(err.message)}</p>`; });
+}
+async function verifyPayment(id){
+  const {data} = await sb.auth.getSession();
+  const r = await fetch(FN_URL, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+data.session.access_token}, body:JSON.stringify({action:'verify', id})});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP '+r.status));
+  return j;
+}
+// بعد ما ترجع من صفحة البنك (3-D Secure) أو لو انقطع الاتصال قبل التأكيد
+async function resumePayment(){
+  const u = new URLSearchParams(location.search);
+  let id = u.get('pay') ? u.get('id') : null, st = u.get('status'), msg = u.get('message');
+  if (u.get('pay')) history.replaceState(null, '', location.pathname);
+  if (!id){ try{ id = localStorage.getItem(PENDING_KEY); }catch(e){} st = null; }
+  if (!id) return;
+  S.view='plans'; render();
+  checkout = {plan: S.plan==='free'?'plus':S.plan, step:'verifying'}; drawSheet(); $('sheetBg').classList.add('open');
+  try{
+    const j = await verifyPayment(id);
+    try{ localStorage.removeItem(PENDING_KEY); }catch(e){}
+    if (j.status==='paid'){ applySub(j.sub); checkout.step='done'; }
+    else if (j.status==='initiated' && !st){ closeSheet(); return; }
+    else { checkout.step='failed'; checkout.msg = j.message || msg; }
+  }catch(err){
+    console.error(err);
+    checkout.step='failed'; checkout.msg='ما قدرنا نتأكد من الدفع الحين. لو انخصم المبلغ، افتح التطبيق بعد شوي وبنكمّل تلقائياً.';
+    try{ localStorage.setItem(PENDING_KEY, id); }catch(e){}
+  }
+  if (checkout){ drawSheet(); } render();
 }
 
 // ===== أدوات =====
@@ -588,7 +670,6 @@ document.addEventListener('click', async e => {
   if (t.dataset.m){ S.draft.months=+t.dataset.m; t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t)); return; }
   if (t.dataset.bill){ S.bill=t.dataset.bill; savePrefs(); return render(); }
   if (t.dataset.plan) return openCheckout(t.dataset.plan);
-  if (t.dataset.pay){ checkout.pay=t.dataset.pay; return drawSheet(); }
   const a = t.dataset.act;
   if (a==='edit'){ S.draft={...S.devices.find(d=>d.id===S.sel), newPhoto:''}; S.view='edit'; render(); }
   else if (a==='del'){
@@ -612,7 +693,7 @@ document.addEventListener('click', async e => {
   }
   else if (a==='copy'){ try{ await navigator.clipboard.writeText($('claimTxt').value); toast('تم النسخ'); }catch(err){ $('claimTxt').select(); toast('حدّد النص وانسخه يدوياً'); } }
   else if (a==='closeSheet') closeSheet();
-  else if (a==='pay'){ checkout.step='busy'; drawSheet(); setTimeout(()=>{ if(!checkout) return; S.plan=checkout.plan; savePrefs(); checkout.step='done'; drawSheet(); render(); },1400); }
+  else if (a==='retryPay'){ const k=checkout?.plan||'plus'; closeSheet(); openCheckout(k); }
 });
 $('sheetBg').addEventListener('click', e => { if (e.target.id==='sheetBg') closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeSheet(); });
@@ -668,17 +749,17 @@ async function askNewPassword(){
 addEventListener('claude:export', e => e.detail.setRows('#list', S.devices.map(d=>{ const i=info(d); return {'الجهاز':d.name,'المتجر':d.store,'تاريخ الشراء':d.date,'مدة الضمان (شهر)':d.months,'ينتهي':ymd(i.end),'الأيام المتبقية':i.left}; })));
 
 // ===== التشغيل =====
-const p = prefs(); if (p.plan in PLANS) S.plan=p.plan; if (p.bill) S.bill=p.bill;
+const p = prefs(); if (p.bill) S.bill=p.bill;
 if (sb){
   { const u=new URLSearchParams(location.search+'&'+location.hash.slice(1)); if (u.get('error')){ const d=u.get('error_description')||u.get('error'); history.replaceState(null,'',location.pathname); setTimeout(()=>toast('ما ضبط الدخول بقوقل: '+d),300); } }
   sb.auth.onAuthStateChange((event, session) => {
     const was = S.user?.id, now = session?.user || null;
     S.user = now;
     if (event==='PASSWORD_RECOVERY') setTimeout(askNewPassword, 0);
-    if (!now){ S.devices=[]; S.loaded=false; photos={}; S.view='home'; render(); return; }
+    if (!now){ S.plan='free'; S.subEnd=null; S.devices=[]; S.loaded=false; photos={}; S.view='home'; render(); return; }
     if (was !== now.id){
       S.loaded=false; S.localCount=localDevices().length; render();
-      setTimeout(async()=>{ try{ await loadDevices(); }catch(err){ toast(arErr(err)); S.loaded=true; } render(); checkPush(); }, 0);
+      setTimeout(async()=>{ try{ await Promise.all([loadDevices(), loadSub()]); }catch(err){ toast(arErr(err)); S.loaded=true; } render(); checkPush(); resumePayment(); }, 0);
     }
   });
   sb.auth.getSession().then(({data})=>{ if (!data.session){ S.user=null; render(); } });
