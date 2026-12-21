@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1a4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>تطبيق ضماني</title>
+<meta name="claude:search" content="تطبيق ويب تجريبي عربي اسمه ضماني لحفظ ضمانات الأجهزة: تضيف الجهاز وتاريخ الشراء ومدة الضمان وصورة الفاتورة، فيعدّ الأيام المتبقية وينبّهك، ويجهّز رسالة طلب صيانة. فيه صفحة اشتراك بباقات شهرية وسنوية واختيار طريقة الدفع (Apple Pay، مدى، بطاقة، STC Pay) في وضع تجريبي. بخط ثمانية، بتصميم جوال أزرق عميق وبرتقالي. A warranty tracker mobile web app prototype with subscription checkout.">
+<style>
+@font-face{font-family:"Thmanyah Sans";src:url(thmanyah-sans-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url(thmanyah-sans-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url(thmanyah-sans-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Thmanyah Serif Display";src:url(thmanyah-serif-display-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f6f2,#0b1020);--card:light-dark(#fff,#141a2e);--soft:light-dark(#eeece6,#1a2138);--line:light-dark(#e3e0d8,#262e48);
+--ink:light-dark(#0f1730,#eef0f7);--mute:light-dark(#5d6480,#9aa1bd);
+--blue:#1f3fff;--bsoft:light-dark(#eef0ff,#1c2550);--deep:#0f1a4a;--hot:#ff5a36;--hsoft:light-dark(#fff1ec,#3a1d17);--htext:light-dark(#c2401f,#ff9b82);
+--ok:light-dark(#0b7a4f,#4fd69b);--osoft:light-dark(#e6f6ef,#123227);--gray:light-dark(#eceef3,#232a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:light-dark(#e7e5df,#060914);color:var(--ink);font:400 16px/1.6 "Thmanyah Sans",system-ui,Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;line-height:1.2}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.app{max-width:440px;height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.15)}
+header.top{background:var(--deep);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 16px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font:700 22px "Thmanyah Serif Display",serif}
+.chip{margin-inline-start:auto;font-size:13px;font-weight:500;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14)}
+.chip.pro{background:var(--hot)}
+main{flex:1;overflow-y:auto;padding:18px 16px 110px}
+.demo{font-size:13px;background:var(--bsoft);color:var(--blue);border-radius:12px;padding:8px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.demo button{color:var(--blue);font-weight:700;font-size:13px;min-height:32px}
+.hello{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.hello h2{font-size:26px}
+.hello span{font-size:14px;color:var(--mute)}
+.alert{display:flex;gap:12px;align-items:center;background:var(--hsoft);border:1px solid light-dark(#ffc9b9,#6b3326);border-radius:18px;padding:14px;margin-bottom:14px;width:100%;text-align:start}
+.alert b{display:block;font-size:16px}
+.alert span{font-size:13px;color:var(--htext)}
+.search{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin-bottom:12px}
+.list{display:grid;gap:9px}
+.dev{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;width:100%;text-align:start}
+.ic{width:46px;height:46px;border-radius:14px;background:var(--bsoft);color:var(--blue);display:grid;place-items:center;overflow:hidden}
+.ic img{width:100%;height:100%;object-fit:cover}
+.dev b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev small{font-size:13px;color:var(--mute)}
+.bar{height:4px;border-radius:4px;background:var(--gray);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--ok)}
+.days{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--osoft);color:var(--ok);white-space:nowrap}
+.warn .bar i{background:var(--hot)}.warn .days{background:var(--hsoft);color:var(--htext)}
+.over .bar i{background:var(--mute)}.over .days{background:var(--gray);color:var(--mute)}
+.empty{text-align:center;padding:40px 20px;color:var(--mute)}
+.empty svg{color:var(--blue);margin-bottom:10px}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:6px}
+
+nav.tabs{position:absolute;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+nav.tabs button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute);border-radius:14px}
+nav.tabs button.on{color:var(--blue);font-weight:700}
+nav.tabs .add{color:#fff}
+nav.tabs .add span.p{width:54px;height:54px;margin-top:-26px;border-radius:18px;background:var(--hot);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(255,90,54,.7)}
+nav.tabs .add em{font-style:normal;color:var(--mute)}
+
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px}
+.in{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px}
+textarea.in{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.photo{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:16px;padding:12px;background:var(--card);cursor:pointer}
+.photo img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;font-weight:700;font-size:17px;background:var(--blue);color:#fff;margin-top:20px}
+.btn.hot{background:var(--hot)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-top:10px}
+.btn.danger{background:transparent;color:var(--htext);border:1px solid var(--line);margin-top:10px}
+.btn:disabled{opacity:.6}
+.back{display:flex;align-items:center;gap:6px;color:var(--mute);min-height:40px;margin-bottom:6px}
+
+.hero{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center}
+.ring{position:relative;width:150px;height:150px;margin:6px auto 10px}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;font:700 34px "Thmanyah Sans";line-height:1.1}
+.ring b small{font-size:13px;font-weight:400;color:var(--mute)}
+.kv{display:grid;gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:12px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.kv div:last-child{border:0}
+.kv span{color:var(--mute)}
+.rcpt{width:100%;border-radius:16px;margin-top:12px;border:1px solid var(--line)}
+
+.plans{display:grid;gap:12px}
+.bill{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:14px}
+.bill button{flex:1;min-height:42px;border-radius:11px;font-weight:500}
+.bill button.on{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.bill em{font-style:normal;font-size:12px;color:var(--hot);margin-inline-start:4px}
+.plan{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;text-align:start;width:100%;display:grid;gap:4px}
+.plan.on{border-color:var(--blue);box-shadow:0 0 0 4px var(--bsoft)}
+.plan .h{display:flex;justify-content:space-between;align-items:center}
+.plan h3{font-size:22px}
+.plan .pr{font:700 30px "Thmanyah Sans"}
+.plan .pr small{font-size:14px;font-weight:400;color:var(--mute)}
+.plan ul{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute);display:grid;gap:3px}
+.plan li:before{content:"✓ ";color:var(--blue)}
+.tag{font-size:12px;font-weight:700;background:var(--hsoft);color:var(--htext);padding:3px 10px;border-radius:999px}
+.cur{font-size:12px;font-weight:700;background:var(--osoft);color:var(--ok);padding:3px 10px;border-radius:999px}
+
+.sheet-bg{position:absolute;inset:0;background:rgba(5,8,26,.55);display:none;align-items:flex-end;z-index:20}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--bg);width:100%;border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:92%;overflow-y:auto;animation:up .35s cubic-bezier(.16,1,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+.sum{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.sum b{font:700 22px "Thmanyah Sans"}
+.pm{display:grid;gap:8px}
+.pm button{display:flex;align-items:center;gap:12px;min-height:58px;padding:0 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);text-align:start;font-size:16px;font-weight:500}
+.pm button.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--bsoft)}
+.pm .lg{width:52px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.pm .rd{margin-inline-start:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.pm button.on .rd{border:7px solid var(--blue)}
+.fine{font-size:13px;color:var(--mute);margin-top:10px;text-align:center}
+.done{text-align:center;padding:20px 0}
+.done .ck{width:76px;height:76px;border-radius:50%;background:var(--osoft);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+.toast{position:absolute;left:50%;top:78px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;z-index:30}
+.toast.show{opacity:1}
+.spin{width:20px;height:20px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="logo"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 4v8c0 7-4.7 12-11 14C9.7 27 5 22 5 15V7z" fill="#fff"/><path d="M11 16l3.5 3.5L21.5 12" fill="none" stroke="#1f3fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>ضماني</span>
+    <span class="chip" id="planChip">مجاني</span>
+  </header>
+  <main id="view" aria-live="polite">جاري التحميل…</main>
+  <nav class="tabs" aria-label="التنقل">
+    <button id="tHome" data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6z"/></svg>أجهزتي</button>
+    <button class="add" data-go="add" aria-label="إضافة جهاز"><span class="p"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><em>إضافة</em></button>
+    <button id="tPlans" data-go="plans"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>الاشتراك</button>
+  </nav>
+  <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="الدفع"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+{
+const KEY = 'damani-app-v1';
+const CATS = {
+  phone:['جوال','<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'],
+  laptop:['لابتوب','<rect x="4.5" y="5" width="15" height="10" rx="1.5"/><path d="M2.5 19h19"/>'],
+  tv:['شاشة','<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8"/>'],
+  wash:['غسالة','<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="13" r="4.5"/><path d="M7.5 5.5h2"/>'],
+  fridge:['ثلاجة','<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 9.5h14M8.5 5.5v2M8.5 12.5v3"/>'],
+  ac:['مكيف','<rect x="2.5" y="5" width="19" height="9" rx="2"/><path d="M6 11h12M8 17l-1 3M12 17v3M16 17l1 3"/>'],
+  other:['أخرى','<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.8 7.4L12 12l8.2-4.6M12 12v9.3"/>']
+};
+const PLANS = {
+  free:{n:'مجاني',m:0,y:0,limit:3,f:['حتى ٣ أجهزة','عدّاد الضمان والتنبيهات','حفظ صورة الفاتورة']},
+  plus:{n:'بلس',m:4.99,y:49,limit:Infinity,f:['أجهزة بلا حد','طلب صيانة جاهز','نسخة احتياطية']},
+  family:{n:'عائلي',m:7.99,y:79,limit:Infinity,f:['كل ما في بلس','مشاركة مع ٥ أفراد','تنبيهات لكل فرد']}
+};
+const PAY = [
+  ['apple','Apple Pay','#000','#fff',''],
+  ['mada','مدى','#fff','#0d6b3a','border:1px solid #d7dbe4'],
+  ['card','فيزا / ماستركارد','#1a1f71','#fff',''],
+  ['stc','STC Pay','#4f008c','#fff','']
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico = (k, s=24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(CATS[k]||CATS.other)[1]}</svg>`;
+const ar = n => Number(n).toLocaleString('ar-SA');
+const money = n => Number(n).toLocaleString('ar-SA',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+
+function today(){ const d=new Date(); d.setHours(0,0,0,0); return d; }
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parse(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function addMonths(s,n){ const d=parse(s); const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n); d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())); return d; }
+function fmt(d){ return d.toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long',year:'numeric'}); }
+function info(dv){
+  const end = addMonths(dv.date, +dv.months), start = parse(dv.date), t = today();
+  const left = Math.round((end - t)/864e5), total = Math.max(1, Math.round((end-start)/864e5));
+  const pct = Math.max(0, Math.min(100, left/total*100));
+  const cls = left < 0 ? 'over' : left <= 30 ? 'warn' : '';
+  let txt;
+  if (left < 0) txt = 'منتهي';
+  else if (left === 0) txt = 'ينتهي اليوم';
+  else if (left > 730) txt = ar(Math.floor(left/365)) + ' سنوات';
+  else txt = ar(left) + ' يوم';
+  return {end,left,pct,cls,txt};
+}
+function seed(){
+  const back = (mo, d=0) => { const x=today(); x.setMonth(x.getMonth()-mo); x.setDate(x.getDate()+d); return ymd(x); };
+  return [
+    {id:'s1',name:'غسالة سامسونج ٩ كغ',cat:'wash',store:'إلكترونيات النخبة',date:back(24,12),months:24,price:1899,serial:'WW90-77K',photo:'',sample:true},
+    {id:'s2',name:'آيفون ١٦',cat:'phone',store:'جرير',date:back(9),months:24,price:3899,serial:'F2LX93KQ',photo:'',sample:true},
+    {id:'s3',name:'شاشة LG ٦٥ بوصة',cat:'tv',store:'إكسترا',date:back(14),months:36,price:3299,serial:'65UR8006',photo:'',sample:true},
+    {id:'s4',name:'لابتوب ديل',cat:'laptop',store:'أمازون',date:back(11,5),months:12,price:4150,serial:'DL-7420',photo:'',sample:true}
+  ];
+}
+
+let S = {devices:[], plan:'free', bill:'y', view:'home', sel:null, draft:null, q:''};
+let checkout = null;
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({devices:S.devices, plan:S.plan, bill:S.bill})); }
+  catch(e){ toast('ما قدرنا نحفظ. ممكن صورة الفاتورة كبيرة'); }
+}
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.devices)) return d; }catch(e){}
+  return null;
+}
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2200); }
+function go(v, sel=null){ S.view=v; S.sel=sel; if(v!=='add'&&v!=='edit') S.draft=null; render(); $('view').scrollTop=0; }
+
+function render(){
+  const p = PLANS[S.plan];
+  $('planChip').textContent = p.n; $('planChip').classList.toggle('pro', S.plan!=='free');
+  $('tHome').classList.toggle('on', ['home','detail'].includes(S.view));
+  $('tPlans').classList.toggle('on', S.view==='plans');
+  const v = $('view');
+  if (S.view==='home') v.innerHTML = home();
+  else if (S.view==='detail') v.innerHTML = detail();
+  else if (S.view==='add' || S.view==='edit') v.innerHTML = form();
+  else if (S.view==='plans') v.innerHTML = plans();
+}
+
+function home(){
+  const hasSample = S.devices.some(d=>d.sample);
+  const list = S.devices.map(d=>({d,i:info(d)})).sort((a,b)=>(a.i.left<0)-(b.i.left<0) || a.i.left-b.i.left);
+  const soon = list.find(x=>x.i.left>=0 && x.i.left<=30);
+  const q = S.q.trim();
+  const shown = q ? list.filter(x=>(x.d.name+' '+x.d.store).includes(q)) : list;
+  const active = list.filter(x=>x.i.left>=0).length;
+  let h = hasSample ? `<div class="demo"><span>هذي أجهزة أمثلة عشان تشوف التطبيق</span><button data-act="clearSamples">احذفها</button></div>` : '';
+  h += `<div class="hello"><h2>أجهزتي</h2><span>${ar(active)} محمي من ${ar(list.length)}</span></div>`;
+  if (soon) h += `<button class="alert" data-open="${esc(soon.d.id)}">${ringSvg(soon.i,46,'#ff5a36')}<div><b>ضمان ${esc(soon.d.name)} ينتهي بعد ${ar(soon.i.left)} يوم</b><span>افحص الجهاز الحين قبل ما يفوتك</span></div></button>`;
+  if (!list.length) return h + `<div class="empty">${ico('other',48)}<h3>ما فيه أجهزة للحين</h3><p>اضغط على زر الإضافة البرتقالي، وصوّر فاتورة أول جهاز.</p><button class="btn hot" data-go="add">أضف أول جهاز</button></div>`;
+  if (list.length > 4) h += `<input class="search" id="q" type="search" placeholder="ابحث عن جهاز أو متجر" value="${esc(S.q)}" aria-label="بحث">`;
+  h += `<div class="list" id="list">${shown.map(({d,i})=>`<button class="dev ${i.cls}" data-open="${esc(d.id)}"><span class="ic">${d.photo?`<img src="${d.photo}" alt="">`:ico(d.cat)}</span><span><b>${esc(d.name)}</b><small>${esc(d.store||CATS[d.cat]?.[0]||'')} · ${i.left<0?'انتهى ':'لين '}${fmt(i.end)}</small><span class="bar"><i style="width:${i.pct}%"></i></span></span><span class="days">${i.txt}</span></button>`).join('') || '<p class="empty">ما فيه نتائج</p>'}</div>`;
+  return h;
+}
+function ringSvg(i,s,c){
+  const r=s/2-s*.1, C=2*Math.PI*r, off=C*(1-i.pct/100), w=s*.11;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true" style="flex:none"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="var(--gray)" stroke-width="${w}"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 ${s/2} ${s/2})"/></svg>`;
+}
+
+function detail(){
+  const d = S.devices.find(x=>x.id===S.sel); if(!d){ S.view='home'; return home(); }
+  const i = info(d), c = i.cls==='warn'?'#ff5a36':i.cls==='over'?'#8b93b5':'#12a46b';
+  return `<button class="back" data-go="home">→ رجوع</button>
+  <div class="hero"><div class="ring">${ringSvg(i,150,c)}<b>${i.left<0?'منتهي':ar(Math.max(i.left,0))}<small>${i.left<0?'الضمان':'يوم باقي'}</small></b></div>
+  <h2 style="font-size:24px">${esc(d.name)}</h2><p class="mute">${i.left<0?'انتهى الضمان في ':'الضمان ساري لين '}${fmt(i.end)}</p></div>
+  <div class="kv">
+    <div><span>المتجر</span><b>${esc(d.store||'—')}</b></div>
+    <div><span>تاريخ الشراء</span><b>${fmt(parse(d.date))}</b></div>
+    <div><span>مدة الضمان</span><b>${ar(d.months)} شهر</b></div>
+    <div><span>السعر</span><b>${d.price?money(d.price)+' ر.س':'—'}</b></div>
+    <div><span>الرقم التسلسلي</span><b dir="ltr">${esc(d.serial||'—')}</b></div>
+  </div>
+  ${d.photo?`<img class="rcpt" src="${d.photo}" alt="صورة الفاتورة">`:''}
+  <button class="btn" data-act="claim">جهّز طلب صيانة${S.plan==='free'?' (بلس)':''}</button>
+  <button class="btn ghost" data-act="edit">تعديل</button>
+  <button class="btn danger" data-act="del">حذف الجهاز</button>`;
+}
+
+function form(){
+  const d = S.draft;
+  return `<button class="back" data-go="${S.view==='edit'?'detail':'home'}">→ رجوع</button>
+  <h2 style="font-size:26px">${S.view==='edit'?'تعديل الجهاز':'جهاز جديد'}</h2>
+  <form id="f" novalidate>
+    <label for="fPhoto">صورة الفاتورة</label>
+    <label class="photo" for="fPhoto" style="margin:0">${d.photo?`<img src="${d.photo}" alt="">`:ico('other',40)}<span><b>${d.photo?'غيّر الصورة':'صوّر أو اختر الفاتورة'}</b><br><small class="mute">تنحفظ في جوالك</small></span><input id="fPhoto" type="file" accept="image/*" capture="environment"></label>
+    <label for="fName">اسم الجهاز</label>
+    <input class="in" id="fName" required value="${esc(d.name)}" placeholder="مثلاً: غسالة سامسونج">
+    <label>النوع</label>
+    <div class="seg" id="fCat">${Object.entries(CATS).map(([k,[n]])=>`<button type="button" data-cat="${k}" class="${d.cat===k?'on':''}">${n}</button>`).join('')}</div>
+    <label for="fStore">المتجر</label>
+    <input class="in" id="fStore" value="${esc(d.store)}" placeholder="مثلاً: جرير">
+    <div class="row2">
+      <div><label for="fDate">تاريخ الشراء</label><input class="in" id="fDate" type="date" required value="${esc(d.date)}" max="${ymd(today())}"></div>
+      <div><label for="fPrice">السعر (ر.س)</label><input class="in" id="fPrice" type="number" inputmode="decimal" min="0" value="${esc(d.price||'')}" placeholder="اختياري"></div>
+    </div>
+    <label>مدة الضمان</label>
+    <div class="seg" id="fMonths">${[12,24,36,60].map(m=>`<button type="button" data-m="${m}" class="${+d.months===m?'on':''}">${m===12?'سنة':m===24?'سنتين':m===36?'٣ سنوات':'٥ سنوات'}</button>`).join('')}</div>
+    <label for="fSerial">الرقم التسلسلي</label>
+    <input class="in" id="fSerial" dir="ltr" value="${esc(d.serial)}" placeholder="اختياري">
+    <button class="btn hot" type="submit">${S.view==='edit'?'احفظ التعديل':'احفظ الجهاز'}</button>
+  </form>`;
+}
+
+function plans(){
+  const y = S.bill==='y';
+  return `<h2 style="font-size:26px;margin-bottom:4px">اختر باقتك</h2><p class="mute" style="margin-bottom:14px">ألغِ في أي وقت. وأجهزتك تبقى محفوظة.</p>
+  <div class="bill" role="group" aria-label="مدة الفوترة"><button data-bill="m" class="${y?'':'on'}">شهري</button><button data-bill="y" class="${y?'on':''}">سنوي<em>وفّر ١٨٪</em></button></div>
+  <div class="plans">${Object.entries(PLANS).map(([k,p])=>{
+    const price = p.m===0 ? '<span class="pr">مجاناً</span>' : `<span class="pr">${money(y?p.y:p.m)} <small>ر.س / ${y?'سنوياً':'شهرياً'}</small></span>`;
+    const badge = S.plan===k ? '<span class="cur">باقتك الحالية</span>' : k==='plus' ? '<span class="tag">الأكثر اختياراً</span>' : '';
+    return `<button class="plan ${S.plan===k?'on':''}" data-plan="${k}"><span class="h"><h3>${p.n}</h3>${badge}</span>${price}<ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul></button>`;
+  }).join('')}</div>
+  <p class="fine">الأسعار شاملة ضريبة القيمة المضافة.</p>`;
+}
+
+function openCheckout(k){
+  if (k===S.plan) return toast('هذي باقتك الحالية');
+  if (k==='free'){ S.plan='free'; save(); render(); return toast('رجعت للباقة المجانية'); }
+  checkout = {plan:k, pay:'apple', step:'pick'};
+  drawSheet(); $('sheetBg').classList.add('open');
+}
+function closeSheet(){ $('sheetBg').classList.remove('open'); checkout=null; }
+function drawSheet(){
+  const c = checkout, p = PLANS[c.plan], y = S.bill==='y', amt = y?p.y:p.m, sh = $('sheet');
+  if (c.step==='done'){
+    sh.innerHTML = `<div class="grab"></div><div class="done"><div class="ck"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 style="font-size:26px">مبروك! صرت على ${p.n}</h2><p class="mute" style="margin-top:6px">كل مزايا الباقة مفعّلة الحين.</p></div><button class="btn" data-act="closeSheet">تمام</button><p class="fine">وضع تجريبي: ما انخصم أي مبلغ.</p>`;
+    return;
+  }
+  sh.innerHTML = `<div class="grab"></div>
+  <h2 style="font-size:24px">الدفع</h2>
+  <div class="sum"><span>باقة ${p.n} · ${y?'سنوي':'شهري'}</span><b>${money(amt)} ر.س</b></div>
+  <div class="pm" role="radiogroup" aria-label="طريقة الدفع">${PAY.map(([k,n,bg,fg,st])=>`<button role="radio" aria-checked="${c.pay===k}" data-pay="${k}" class="${c.pay===k?'on':''}"><span class="lg" style="background:${bg};color:${fg};${st}">${k==='apple'?'Pay':k==='mada'?'مدى':k==='card'?'VISA':'stc'}</span>${n}<span class="rd"></span></button>`).join('')}</div>
+  <button class="btn ${c.pay==='apple'?'':'hot'}" data-act="pay" ${c.step==='busy'?'disabled':''} style="${c.pay==='apple'?'background:#000':''}">${c.step==='busy'?'<span class="spin"></span>':`ادفع ${money(amt)} ر.س`}</button>
+  <button class="btn ghost" data-act="closeSheet">إلغاء</button>
+  <p class="fine">وضع تجريبي: ما فيه دفع حقيقي ولا نطلب بيانات بطاقة. الدفع الفعلي يتفعّل بعد ربط بوابة دفع مرخّصة.</p>`;
+}
+
+function newDraft(){ return {id:'', name:'', cat:'other', store:'', date:ymd(today()), months:24, price:'', serial:'', photo:''}; }
+function startAdd(){
+  const lim = PLANS[S.plan].limit, mine = S.devices.filter(d=>!d.sample).length;
+  if (mine >= lim){ toast('الباقة المجانية لـ٣ أجهزة. رقّ باقتك'); return go('plans'); }
+  S.draft = newDraft(); go('add');
+}
+function readImage(file){
+  return new Promise((ok,no)=>{
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const m=900, k=Math.min(1,m/Math.max(img.width,img.height)), c=document.createElement('canvas');
+      c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg',.7)); };
+    img.onerror = () => { URL.revokeObjectURL(url); no(); };
+    img.src = url;
+  });
+}
+function claimText(d){
+  const i = info(d);
+  return `السلام عليكم،\nأرغب بتقديم طلب صيانة تحت الضمان للجهاز التالي:\n- الجهاز: ${d.name}\n- الرقم التسلسلي: ${d.serial||'—'}\n- تاريخ الشراء: ${fmt(parse(d.date))}${d.store?' من '+d.store:''}\n- الضمان ساري حتى: ${fmt(i.end)}\n- وصف المشكلة: \nمرفق صورة الفاتورة.\nشاكر لكم.`;
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button,[data-go],[data-open]'); if(!t) return;
+  if (t.dataset.go){ return t.dataset.go==='add' ? startAdd() : go(t.dataset.go, t.dataset.go==='detail'?S.sel:null); }
+  if (t.dataset.open) return go('detail', t.dataset.open);
+  if (t.dataset.cat){ S.draft.cat=t.dataset.cat; t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t)); return; }
+  if (t.dataset.m){ S.draft.months=+t.dataset.m; t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t)); return; }
+  if (t.dataset.bill){ S.bill=t.dataset.bill; save(); return render(); }
+  if (t.dataset.plan) return openCheckout(t.dataset.plan);
+  if (t.dataset.pay){ checkout.pay=t.dataset.pay; return drawSheet(); }
+  const a = t.dataset.act;
+  if (a==='clearSamples'){ S.devices=S.devices.filter(d=>!d.sample); save(); render(); toast('انحذفت الأمثلة'); }
+  else if (a==='edit'){ S.draft={...S.devices.find(d=>d.id===S.sel)}; S.view='edit'; render(); }
+  else if (a==='del'){
+    if (t.dataset.sure){ S.devices=S.devices.filter(d=>d.id!==S.sel); save(); go('home'); toast('انحذف الجهاز'); }
+    else { t.dataset.sure='1'; t.textContent='متأكد؟ اضغط مرة ثانية للحذف'; }
+  }
+  else if (a==='claim'){
+    if (S.plan==='free'){ toast('طلب الصيانة في باقة بلس'); return go('plans'); }
+    const d = S.devices.find(x=>x.id===S.sel), txt = claimText(d);
+    $('sheet').innerHTML = `<div class="grab"></div><h2 style="font-size:24px">طلب الصيانة جاهز</h2><p class="mute" style="margin:4px 0 10px">انسخه وأرسله للوكيل مع صورة الفاتورة. وكمّل وصف المشكلة.</p><textarea class="in" id="claimTxt" style="min-height:230px">${esc(txt)}</textarea><button class="btn" data-act="copy">انسخ النص</button><button class="btn ghost" data-act="closeSheet">إغلاق</button>`;
+    $('sheetBg').classList.add('open');
+  }
+  else if (a==='copy'){ try{ await navigator.clipboard.writeText($('claimTxt').value); toast('تم النسخ'); }catch(err){ $('claimTxt').select(); toast('حدّد النص وانسخه يدوياً'); } }
+  else if (a==='closeSheet') closeSheet();
+  else if (a==='pay'){
+    checkout.step='busy'; drawSheet();
+    setTimeout(()=>{ if(!checkout) return; S.plan=checkout.plan; save(); checkout.step='done'; drawSheet(); render(); }, 1400);
+  }
+});
+$('sheetBg').addEventListener('click', e => { if (e.target.id==='sheetBg') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeSheet(); });
+document.addEventListener('input', e => {
+  if (e.target.id==='q'){ S.q=e.target.value; const pos=e.target.selectionStart; render(); const q=$('q'); q.focus(); q.setSelectionRange(pos,pos); return; }
+  if (!S.draft) return;
+  const map = {fName:'name',fStore:'store',fDate:'date',fPrice:'price',fSerial:'serial'};
+  if (map[e.target.id]) S.draft[map[e.target.id]] = e.target.value;
+});
+document.addEventListener('change', async e => {
+  if (e.target.id!=='fPhoto' || !e.target.files[0]) return;
+  try{ S.draft.photo = await readImage(e.target.files[0]); render(); }catch(err){ toast('ما قدرنا نقرأ الصورة'); }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const d = S.draft;
+  if (!d.name.trim()) { $('fName').focus(); return toast('اكتب اسم الجهاز'); }
+  if (!d.date) return toast('اختر تاريخ الشراء');
+  d.name=d.name.trim(); d.price=d.price?+d.price:'';
+  if (d.id){ S.devices = S.devices.map(x=>x.id===d.id?{...d}:x); }
+  else { d.id = 'd'+Date.now().toString(36); S.devices.push({...d}); }
+  const id = d.id; save(); toast('انحفظ الجهاز'); go('detail', id);
+});
+
+addEventListener('claude:export', e => e.detail.setRows('#list', S.devices.map(d=>{ const i=info(d); return {'الجهاز':d.name,'المتجر':d.store,'تاريخ الشراء':d.date,'مدة الضمان (شهر)':d.months,'ينتهي':ymd(i.end),'الأيام المتبقية':i.left}; })));
+
+function start(data){
+  const saved = load();
+  if (saved) Object.assign(S, saved); else S.devices = seed();
+  if (data && data.view) { S.view=data.view; S.sel=data.sel||null; S.draft=data.draft||null; S.q=data.q||''; }
+  if ((S.view==='add'||S.view==='edit') && !S.draft) S.view='home';
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>({view:S.view, sel:S.sel, draft:S.draft, q:S.q}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
