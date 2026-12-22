@@ -286,8 +286,8 @@ const CATS = {
   other:['أخرى','<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.8 7.4L12 12l8.2-4.6M12 12v9.3"/>']
 };
 const PLANS = {
-  free:{n:'مجاني',m:0,y:0,limit:3,f:['حتى ٣ أجهزة','عدّاد الضمان والتنبيهات','حفظ صورة الفاتورة']},
-  plus:{n:'بلس',m:4.99,y:49,limit:Infinity,f:['أجهزة بلا حد','طلب صيانة جاهز','نسخة احتياطية']},
+  free:{n:'مجاني',m:0,y:0,limit:2,f:['جهازين بس','عدّاد الضمان والتنبيهات','٣ أسئلة للمساعد الذكي في الشهر']},
+  plus:{n:'بلس',m:4.99,y:49,limit:Infinity,f:['أجهزة بلا حد','المساعد الذكي ٤٠ سؤال يومياً','طلب صيانة جاهز','نسخة احتياطية']},
   family:{n:'عائلي',m:7.99,y:79,limit:Infinity,f:['كل ما في بلس','مشاركة مع ٥ أفراد','تنبيهات لكل فرد']}
 };
 
@@ -656,7 +656,7 @@ function askView(){
   if (dev) h += `<div class="askdev">${ico(dev.cat,20)}<span>تسأل عن: <b>${esc(dev.name)}</b></span><button data-act="chatNoDev" aria-label="إلغاء الجهاز">✕</button></div>`;
   if (!c.length) h += `<div class="askintro"><b>اسألني عن الضمان وحقوقك</b><p>أساعدك تلقى رقم الوكيل، تعرف حقك، وأكتب لك رسالة جاهزة للمتجر أو الوكيل.</p><div class="tips">${AI_TIPS.map(q=>`<button data-tip="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
   h += `<div class="chat">${c.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'ai'}">${m.role==='user'?esc(m.content).replace(/\n/g,'<br>'):md(m.content)}${m.role==='assistant'?`<button class="mcopy" data-act="chatCopy" data-i="${i}">نسخ</button>`:''}</div>`).join('')}${S.chatBusy?`<div class="msg ai typing"><span></span><span></span><span></span></div>`:''}<div id="chatEnd"></div></div>`;
-  h += `<p class="aifoot">${S.chatLeft!=null?`باقي لك اليوم ${ar(S.chatLeft)} رسالة · `:''}المساعد ممكن يغلط، تأكد من المعلومات المهمة.</p>`;
+  h += `<p class="aifoot">${S.chatLeft!=null?`باقي لك ${S.plan==='free'?'هذا الشهر':'اليوم'} ${ar(S.chatLeft)} ${S.plan==='free'?'أسئلة':'رسالة'} · `:''}المساعد ممكن يغلط، تأكد من المعلومات المهمة.</p>`;
   h += `<form class="askbar" id="askForm"><textarea id="askIn" rows="1" maxlength="2000" placeholder="اكتب سؤالك…">${esc(S.chatDraft||'')}</textarea><button class="send" type="submit" aria-label="إرسال" ${S.chatBusy?'disabled':''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></form>`;
   return h;
 }
@@ -669,7 +669,7 @@ async function askAI(q){
     const j = await r.json().catch(()=>({}));
     if (r.status===429 && j.error==='limit'){
       S.chat.pop(); S.chatDraft=q; S.chatLeft=0;
-      toast(j.paid?'خلصت رسائلك لليوم. ترجع بكرة':'خلصت رسائلك المجانية اليوم. بلس فيها ٤٠ يومياً');
+      if (j.paid) toast('خلصت رسائلك لليوم. ترجع بكرة'); else { toast('خلصت أسئلتك المجانية لهالشهر. بلس فيها ٤٠ يومياً'); setTimeout(()=>go('plans'),1200); }
     } else if (!r.ok || !j.answer){
       S.chat.pop(); S.chatDraft=q;
       toast(j.error==='busy'?'المساعد مشغول، جرّب بعد شوي':S.isAdmin?('خطأ: '+(j.error||r.status)):'ما قدرنا نوصل للمساعد، جرّب مرة ثانية');
@@ -856,7 +856,7 @@ async function resumePayment(){
 
 // ===== أدوات =====
 function startAdd(){
-  if (S.devices.length >= PLANS[S.plan].limit){ toast('الباقة المجانية لـ٣ أجهزة. رقّ باقتك'); return go('plans'); }
+  if (S.devices.length >= PLANS[S.plan].limit){ toast('المجاني لجهازين بس. اشترك في بلس عشان تضيف أكثر'); return go('plans'); }
   S.draft = {id:'', name:'', cat:'other', store:'', date:ymd(today()), months:24, days:0, custom:false, price:'', serial:'', photo_path:'', newPhoto:''}; go('add');
 }
 function readImage(file){
