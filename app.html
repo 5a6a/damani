@@ -243,6 +243,12 @@ nav.tabs{grid-template-columns:repeat(4,1fr)!important;z-index:5}
 .askbtn{color:var(--blue)}
 .askbar::after{content:'';position:absolute;inset-inline:-16px;top:100%;height:120px;background:var(--bg)}
 .askbar::before{content:'';position:absolute;inset-inline:-16px;bottom:100%;height:14px;background:linear-gradient(transparent,var(--bg))}
+/* التجربة المجانية */
+.trial{display:flex;flex-direction:column;gap:4px;background:light-dark(#eef1ff,#141c3d);border:1px solid light-dark(#cfd7ff,#26315e);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.trial b{font-size:16px}
+.trial span{font-size:14px;color:var(--mute);line-height:1.6}
+.trial .btn{margin-top:8px;min-height:44px}
+.trial.over{background:light-dark(#fff1ed,#2a1410);border-color:light-dark(#ffc9bb,#5a2a1f)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 </head>
@@ -286,7 +292,7 @@ const CATS = {
   other:['أخرى','<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.8 7.4L12 12l8.2-4.6M12 12v9.3"/>']
 };
 const PLANS = {
-  free:{n:'مجاني',m:0,y:0,limit:2,f:['جهازين بس','عدّاد الضمان والتنبيهات','٣ أسئلة للمساعد الذكي في الشهر']},
+  free:{n:'مجاني',m:0,y:0,limit:1,f:['تجربة مجانية لمدة شهر','جهاز واحد','تنبيهات الضمان خلال الشهر','٣ أسئلة للمساعد الذكي']},
   plus:{n:'بلس',m:4.99,y:49,limit:Infinity,f:['أجهزة بلا حد','المساعد الذكي ٤٠ سؤال يومياً','طلب صيانة جاهز','نسخة احتياطية']},
   family:{n:'عائلي',m:7.99,y:79,limit:Infinity,f:['كل ما في بلس','مشاركة مع ٥ أفراد','تنبيهات لكل فرد']}
 };
@@ -333,6 +339,8 @@ function localDevices(){ try{ const d=JSON.parse(localStorage.getItem(LOCAL_KEY)
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2600); }
 function arErr(e){
   const m = String(e?.message||e||'');
+  if (/free_limit/.test(m)) return 'المجاني لجهاز واحد. اشترك في بلس عشان تضيف أكثر';
+  if (/trial_over/.test(m)) return 'انتهت تجربتك المجانية. اشترك عشان تضيف أجهزة';
   if (/Invalid login credentials/i.test(m)) return 'الإيميل أو كلمة السر غلط';
   if (/already registered|already exists/i.test(m)) return 'هذا الإيميل مسجّل من قبل. سجّل دخول بدل إنشاء حساب';
   if (/Password should be at least/i.test(m)) return 'كلمة السر لازم تكون ٦ أحرف أو أكثر';
@@ -577,6 +585,7 @@ function home(){
   const active = list.filter(x=>x.i.left>=0).length;
   let h = '';
   if (S.localCount) h += `<div class="demo"><span>عندك ${ar(S.localCount)} أجهزة محفوظة في الجوال</span><button data-act="import">انقلها لحسابك</button></div>`;
+  h += trialBanner();
   h += installBanner();
   h += pushBanner();
   h += `<div class="hello"><h2>أجهزتي</h2><span>${ar(active)} محمي من ${ar(list.length)}</span></div>`;
@@ -645,6 +654,15 @@ function applyCustomDur(){
   else if (u==='y'){ d.months=Math.min(n*12,240); d.days=0; }
   else { d.months=Math.min(n,240); d.days=0; }
 }
+// ===== التجربة المجانية (٣٠ يوم من التسجيل) =====
+const TRIAL_DAYS = 30;
+function trialLeft(){ const c=S.user?.created_at; if(!c) return TRIAL_DAYS; return Math.ceil((new Date(c).getTime()+TRIAL_DAYS*864e5-Date.now())/864e5); }
+function trialBanner(){
+  if (S.plan!=='free' || S.isAdmin) return '';
+  const l=trialLeft();
+  if (l<=0) return `<div class="trial over"><b>انتهت تجربتك المجانية</b><span>تنبيهات الضمان والمساعد الذكي وقفت. اشترك في بلس عشان ترجع وتضيف أجهزة بلا حد.</span><button class="btn hot" data-go="plans">اشترك بـ ٤٫٩٩ ريال</button></div>`;
+  return `<div class="trial"><b>باقي على تجربتك المجانية ${l===1?'يوم واحد':l===2?'يومين':ar(l)+(l<=10?' أيام':' يوم')}</b><span>بعدها تقف التنبيهات والمساعد إلا لو اشتركت.</span>${l<=7?'<button class="btn" data-go="plans">اشترك الحين</button>':''}</div>`;
+}
 // ===== المساعد الذكي =====
 const AI_TIPS = ['كيف أطلع رقم الوكيل؟','كيف آخذ حقي إذا المتجر رفض الصيانة؟','اكتب لي رسالة للوكيل عن عطل','وش الفرق بين الاسترجاع والاستبدال؟'];
 function md(t){ // تنسيق بسيط وآمن للرد
@@ -656,7 +674,7 @@ function askView(){
   if (dev) h += `<div class="askdev">${ico(dev.cat,20)}<span>تسأل عن: <b>${esc(dev.name)}</b></span><button data-act="chatNoDev" aria-label="إلغاء الجهاز">✕</button></div>`;
   if (!c.length) h += `<div class="askintro"><b>اسألني عن الضمان وحقوقك</b><p>أساعدك تلقى رقم الوكيل، تعرف حقك، وأكتب لك رسالة جاهزة للمتجر أو الوكيل.</p><div class="tips">${AI_TIPS.map(q=>`<button data-tip="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
   h += `<div class="chat">${c.map((m,i)=>`<div class="msg ${m.role==='user'?'me':'ai'}">${m.role==='user'?esc(m.content).replace(/\n/g,'<br>'):md(m.content)}${m.role==='assistant'?`<button class="mcopy" data-act="chatCopy" data-i="${i}">نسخ</button>`:''}</div>`).join('')}${S.chatBusy?`<div class="msg ai typing"><span></span><span></span><span></span></div>`:''}<div id="chatEnd"></div></div>`;
-  h += `<p class="aifoot">${S.chatLeft!=null?`باقي لك ${S.plan==='free'?'هذا الشهر':'اليوم'} ${ar(S.chatLeft)} ${S.plan==='free'?'أسئلة':'رسالة'} · `:''}المساعد ممكن يغلط، تأكد من المعلومات المهمة.</p>`;
+  h += `<p class="aifoot">${S.chatLeft!=null?`باقي لك ${S.plan==='free'?'':'اليوم '}${ar(S.chatLeft)} ${S.plan==='free'?'أسئلة مجانية':'رسالة'} · `:''}المساعد ممكن يغلط، تأكد من المعلومات المهمة.</p>`;
   h += `<form class="askbar" id="askForm"><textarea id="askIn" rows="1" maxlength="2000" placeholder="اكتب سؤالك…">${esc(S.chatDraft||'')}</textarea><button class="send" type="submit" aria-label="إرسال" ${S.chatBusy?'disabled':''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></form>`;
   return h;
 }
@@ -669,7 +687,7 @@ async function askAI(q){
     const j = await r.json().catch(()=>({}));
     if (r.status===429 && j.error==='limit'){
       S.chat.pop(); S.chatDraft=q; S.chatLeft=0;
-      if (j.paid) toast('خلصت رسائلك لليوم. ترجع بكرة'); else { toast('خلصت أسئلتك المجانية لهالشهر. بلس فيها ٤٠ يومياً'); setTimeout(()=>go('plans'),1200); }
+      if (j.paid) toast('خلصت رسائلك لليوم. ترجع بكرة'); else { toast(trialLeft()<=0?'انتهت تجربتك المجانية. اشترك عشان تستخدم المساعد':'خلصت أسئلتك المجانية. بلس فيها ٤٠ يومياً'); setTimeout(()=>go('plans'),1200); }
     } else if (!r.ok || !j.answer){
       S.chat.pop(); S.chatDraft=q;
       toast(j.error==='busy'?'المساعد مشغول، جرّب بعد شوي':S.isAdmin?('خطأ: '+(j.error||r.status)):'ما قدرنا نوصل للمساعد، جرّب مرة ثانية');
@@ -856,7 +874,8 @@ async function resumePayment(){
 
 // ===== أدوات =====
 function startAdd(){
-  if (S.devices.length >= PLANS[S.plan].limit){ toast('المجاني لجهازين بس. اشترك في بلس عشان تضيف أكثر'); return go('plans'); }
+  if (S.plan==='free' && !S.isAdmin && trialLeft()<=0){ toast('انتهت تجربتك المجانية. اشترك عشان تضيف أجهزة'); return go('plans'); }
+  if (S.devices.length >= PLANS[S.plan].limit && !S.isAdmin){ toast('المجاني لجهاز واحد. اشترك في بلس عشان تضيف أكثر'); return go('plans'); }
   S.draft = {id:'', name:'', cat:'other', store:'', date:ymd(today()), months:24, days:0, custom:false, price:'', serial:'', photo_path:'', newPhoto:''}; go('add');
 }
 function readImage(file){
