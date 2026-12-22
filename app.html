@@ -249,6 +249,11 @@ nav.tabs{grid-template-columns:repeat(4,1fr)!important;z-index:5}
 .trial span{font-size:14px;color:var(--mute);line-height:1.6}
 .trial .btn{margin-top:8px;min-height:44px}
 .trial.over{background:light-dark(#fff1ed,#2a1410);border-color:light-dark(#ffc9bb,#5a2a1f)}
+/* إصلاح تلاصق التاريخ والسعر في آيفون */
+.row2>div{min-width:0}
+.row2 .in{min-width:0;max-width:100%;box-sizing:border-box}
+input[type=date].in{-webkit-appearance:none;appearance:none;display:block;text-align:start;line-height:26px}
+input[type=date].in::-webkit-date-and-time-value{text-align:start}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 </head>
@@ -292,7 +297,7 @@ const CATS = {
   other:['أخرى','<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.8 7.4L12 12l8.2-4.6M12 12v9.3"/>']
 };
 const PLANS = {
-  free:{n:'مجاني',m:0,y:0,limit:1,f:['تجربة مجانية لمدة شهر','جهاز واحد','تنبيهات الضمان خلال الشهر','٣ أسئلة للمساعد الذكي']},
+  free:{n:'مجاني',m:0,y:0,limit:1,f:['تجربة مجانية لمدة أسبوعين','جهاز واحد','تنبيهات الضمان خلال التجربة','٣ أسئلة للمساعد الذكي']},
   plus:{n:'بلس',m:4.99,y:49,limit:Infinity,f:['أجهزة بلا حد','المساعد الذكي ٤٠ سؤال يومياً','طلب صيانة جاهز','نسخة احتياطية']},
   family:{n:'عائلي',m:7.99,y:79,limit:Infinity,f:['كل ما في بلس','مشاركة مع ٥ أفراد','تنبيهات لكل فرد']}
 };
@@ -654,14 +659,14 @@ function applyCustomDur(){
   else if (u==='y'){ d.months=Math.min(n*12,240); d.days=0; }
   else { d.months=Math.min(n,240); d.days=0; }
 }
-// ===== التجربة المجانية (٣٠ يوم من التسجيل) =====
-const TRIAL_DAYS = 30;
+// ===== التجربة المجانية (١٤ يوم من التسجيل) =====
+const TRIAL_DAYS = 14;
 function trialLeft(){ const c=S.user?.created_at; if(!c) return TRIAL_DAYS; return Math.ceil((new Date(c).getTime()+TRIAL_DAYS*864e5-Date.now())/864e5); }
 function trialBanner(){
   if (S.plan!=='free' || S.isAdmin) return '';
   const l=trialLeft();
   if (l<=0) return `<div class="trial over"><b>انتهت تجربتك المجانية</b><span>تنبيهات الضمان والمساعد الذكي وقفت. اشترك في بلس عشان ترجع وتضيف أجهزة بلا حد.</span><button class="btn hot" data-go="plans">اشترك بـ ٤٫٩٩ ريال</button></div>`;
-  return `<div class="trial"><b>باقي على تجربتك المجانية ${l===1?'يوم واحد':l===2?'يومين':ar(l)+(l<=10?' أيام':' يوم')}</b><span>بعدها تقف التنبيهات والمساعد إلا لو اشتركت.</span>${l<=7?'<button class="btn" data-go="plans">اشترك الحين</button>':''}</div>`;
+  return `<div class="trial"><b>باقي على تجربتك المجانية ${l===1?'يوم واحد':l===2?'يومين':ar(l)+(l<=10?' أيام':' يوم')}</b><span>بعدها تقف التنبيهات والمساعد إلا لو اشتركت.</span>${l<=4?'<button class="btn" data-go="plans">اشترك الحين</button>':''}</div>`;
 }
 // ===== المساعد الذكي =====
 const AI_TIPS = ['كيف أطلع رقم الوكيل؟','كيف آخذ حقي إذا المتجر رفض الصيانة؟','اكتب لي رسالة للوكيل عن عطل','وش الفرق بين الاسترجاع والاستبدال؟'];
